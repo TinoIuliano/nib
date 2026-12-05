@@ -12,7 +12,8 @@
     @php
         $canonicalUrl = url()->current();
         $mainMenu = array_merge(config('menu.main'), \App\Models\Page::menuItems());
-        $legalMenu = config('menu.legal');
+        $legalMenu = array_merge(config('menu.legal'), \App\Models\Page::legalItems());
+        $gtmId = \App\Models\SiteSetting::gtmAttivo();
         $isActive = fn (array $item) => isset($item['params'])
             ? request()->url() === route($item['route'], $item['params'])
             : request()->routeIs($item['active'] ?? $item['route']);
@@ -124,9 +125,12 @@
             @endif
             Copyright &copy; {{ date('Y') }} {{ config('app.name') }} | {{ __('Tutti i diritti riservati.') }}
             <br><a href="mailto:info@napoliinbike.it" class="underline">info@napoliinbike.it</a>
-            <p class="mt-3"><button type="button" class="underline" data-guide-open hidden>{{ __('Guida al sito') }}</button></p>
+            <p class="mt-3">@if ($gtmId)<button type="button" class="underline" data-cookie-settings>{{ __('Gestisci cookie') }}</button> &middot; @endif<button type="button" class="underline" data-guide-open hidden>{{ __('Guida al sito') }}</button></p>
         </div>
     </footer>
+    @if ($gtmId)
+        <x-cookie-banner :gtm-id="$gtmId" />
+    @endif
     <x-guida-sito :auto="request()->routeIs('home', 'account.home')" :info="(bool) $legalMenu" />
 </body>
 </html>

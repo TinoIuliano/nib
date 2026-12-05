@@ -303,6 +303,8 @@ ominatim.openstreetmap.org (connect): cambiando provider vanno aggiornati lì.
 
 - Pagina Società (slug `societa`, vista `pages/society.blade.php`, pubblica): testo della pagina e diagramma «Direttivo» con le card `<x-membro-card>` (le stesse della Squadra): presidente in alto (se manca, card «Da nominare») e consiglieri sotto in ordine alfabetico. Agli ospiti le card mostrano solo foto, nome e carica; email, telefono, età, peso e Strava solo ai loggati. Il presidente si assegna dal pannello admin (ruolo `presidente`); ne viene mostrato uno solo. Il ruolo e le card sono visibili solo per utenti attivi (approvati e con email verificata, `User::scopeActive`).
 
+- Immagini delle pagine: tabella `page_images` (`page_id`, `path`, `caption`, `position`; migrazione `2026_12_05_240000_create_page_images_table`), modello `PageImage`, relazione `Page::images()`. Nel pannello (Pagine e menù → Modifica) il Repeater «Immagini» permette di aggiungere, riordinare ed eliminare più immagini, ognuna con la sua intestazione (disco `public`, cartella `pages/`, PNG/JPG/WebP max 5 MB, non ricodificate: la trasparenza resta). Componente `<x-pagina-immagini>` (figure con intestazione sopra l'immagine) in `pages/show`, `society` e `team`; eliminando immagine o pagina i file vengono rimossi. Pagina «Completini» (slug `completino`, solo loggati): per aggiungere il completino 2027 basta aggiungere un'immagine con intestazione «Completino 2027». Immagine iniziale «Completino 2026» = `pages/completino-2026.png` (copia in `doc/logo/completino2026/completino-2026.png`). Regola: ogni contenuto mostrato in una pagina deve essere modificabile dal pannello admin, non scritto nelle viste.
+
 ## Condivisione e foto dei giri
 
 - Nel dettaglio giro: icona di condivisione `<x-condividi>` (come fantasiedartista) accanto alla difficoltà; apre il dialog nel layout (`resources/js/condividi.js`: Facebook, Instagram, TikTok, WhatsApp, Telegram, X, Pinterest, copia link; sul touch usa la condivisione nativa). Il link punta a `rides.show`, quindi chi non è loggato passa dal login.
@@ -335,6 +337,19 @@ ominatim.openstreetmap.org (connect): cambiando provider vanno aggiornati lì.
 ### Pagine riservate (`pages.login_required`)
 
 Squadra, Completino e Storico Giri sono visibili nel menu e raggiungibili solo da loggati (`/pagine/{slug}` rimanda al login). Flag modificabile dal pannello admin («Solo per utenti loggati»). La sitemap elenca solo pagine visibili e non riservate. Il saluto «Ciao, nome» è presente solo nel riquadro della home, non nell'header.
+## Pagine legali e menù «i»
+
+- Pagine `privacy`, `cookie-policy`, `termini-e-condizioni` (`Page::LEGAL_SLUGS`): create dalle migrazioni, modificabili dal pannello Pagine. Compaiono nel menù «i» dell'header e nel footer (`Page::legalItems()`, unite a `config/menu.php` > `legal`), non nel menù principale. Se nascoste dall'admin spariscono dal menù.
+- **Da completare:** i testi indicano come titolare «Napoli in Bike, Napoli» con email `info@napoliinbike.it`: inserire i dati reali del titolare (nome, indirizzo) dal pannello Pagine.
+- Registrazione: casella obbligatoria «ho letto l'informativa e i termini e acconsento al trattamento dei dati»; la data e' salvata in `users.privacy_accepted_at` (visibile nel pannello admin). I soci gia' registrati hanno il campo vuoto.
+
+## Tracciamento (Google Tag Manager)
+
+- Pagina admin **Tracciamento (GTM)** (solo admin, `/admin/tracciamento`): interruttore + ID contenitore `GTM-XXXXXXX`, salvati nella tabella `site_settings` (chiave/valore, modello `SiteSetting`, cache).
+- GTM si carica **solo dopo il consenso** del visitatore dal banner cookie (`cookie-consent.js`, scelta in localStorage `nib-consenso` valida ~6 mesi). Se il tracciamento e' spento, banner e link «Gestisci cookie» (footer) non compaiono.
+- `SecurityHeaders` estende la CSP ai domini Google solo con tracciamento attivo.
+- Pagina `cookie-policy` creata dalla migrazione, modificabile dal pannello Pagine.
+
 ## Template email
 Tutte le email del sito (notifiche e mailable markdown) usano i template pubblicati in `be/resources/views/vendor/mail` e `vendor/notifications/email.blade.php`: logo in testa (`asset('images/logo.png')`, URL assoluto basato su `APP_URL`), pulsanti e link nel blu del brand, footer con nome sito, link e «© anno Napoli in Bike. Tutti i diritti riservati.». Le stringhe di sistema (saluto, testo sotto il pulsante) sono tradotte in `be/lang/it.json`. Per una nuova email usare `MailMessage` o `<x-mail::message>` senza creare layout propri. Test: `tests/Feature/MailTemplateTest.php`. In produzione `APP_URL` deve essere il dominio reale, altrimenti il logo non si carica.
 

@@ -4,10 +4,25 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['title', 'slug', 'route_name', 'content', 'position', 'is_visible', 'login_required'])]
 class Page extends Model
 {
+    // Pagine legali: compaiono nel menù «i» e nel footer, non nel menù principale.
+    public const LEGAL_SLUGS = ['privacy', 'cookie-policy', 'termini-e-condizioni'];
+
+    protected static function booted(): void
+    {
+        // Le righe delle immagini spariscono in cascata dal database: i file vanno eliminati prima
+        static::deleting(fn (self $page) => $page->images->each->delete());
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(PageImage::class)->orderBy('position')->orderBy('id');
+    }
+
     protected function casts(): array
     {
         return [
@@ -24,6 +39,7 @@ class Page extends Model
     {
         try {
             return static::where('is_visible', true)
+                ->whereNotIn('slug', self::LEGAL_SLUGS)
                 ->when(! auth()->check(), fn ($query) => $query->where('login_required', false))
                 ->orderBy('position')
                 ->orderBy('id')
@@ -31,6 +47,22 @@ class Page extends Model
                 ->map(fn (self $page) => $page->route_name
                     ? ['label' => $page->title, 'route' => $page->route_name]
                     : ['label' => $page->title, 'route' => 'pages.show', 'params' => [$page->slug]])
+                ->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    // Voci del menù «i» e del footer: le pagine legali visibili, nell'ordine di LEGAL_SLUGS.
+    public static function legalItems(): array
+    {
+        try {
+            return static::where('is_visible', true)
+                ->whereIn('slug', self::LEGAL_SLUGS)
+                ->get(['title', 'slug'])
+                ->sortBy(fn (self $page) => array_search($page->slug, self::LEGAL_SLUGS, true))
+                ->map(fn (self $page) => ['label' => $page->title, 'route' => 'pages.show', 'params' => [$page->slug]])
+                ->values()
                 ->all();
         } catch (\Throwable) {
             return [];

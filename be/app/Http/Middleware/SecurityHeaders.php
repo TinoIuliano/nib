@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SiteSetting;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +27,7 @@ class SecurityHeaders
 
         // Con il server di sviluppo Vite (file "hot") gli asset arrivano da un'altra origine.
         if (! file_exists(public_path('hot'))) {
-            $headers['Content-Security-Policy'] = self::CSP;
+            $headers['Content-Security-Policy'] = SiteSetting::gtmAttivo() ? $this->cspConTagManager() : self::CSP;
         }
 
         if ($request->isSecure() && app()->isProduction()) {
@@ -38,5 +39,18 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /** Con il tracciamento attivo apre la CSP ai soli domini di Google Tag Manager e Analytics. */
+    private function cspConTagManager(): string
+    {
+        $google = 'https://www.googletagmanager.com';
+        $misure = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+
+        return str_replace(
+            ["script-src 'self'", 'img-src \'self\'', "connect-src 'self'"],
+            ["script-src 'self' $google", "img-src 'self' $misure", "connect-src 'self' $misure"],
+            self::CSP
+        );
     }
 }

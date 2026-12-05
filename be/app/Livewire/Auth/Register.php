@@ -21,6 +21,8 @@ class Register extends Component
 
     public string $password_confirmation = '';
 
+    public bool $accept_privacy = false;
+
     public function register()
     {
         $key = 'register:'.request()->ip();
@@ -35,6 +37,7 @@ class Register extends Component
         $data = $this->validate([
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
+            'accept_privacy' => ['accepted'],
         ]);
 
         $user = User::create([
@@ -43,6 +46,7 @@ class Register extends Component
             'email' => $data['email'],
             'password' => $data['password'],
         ]);
+        $user->forceFill(['privacy_accepted_at' => now()])->save();
         $user->assignRole('socio');
 
         event(new Registered($user));
@@ -50,6 +54,11 @@ class Register extends Component
         session()->flash('status', __('Registrazione completata. Il tuo account sarà attivo dopo l\'approvazione di un amministratore: riceverai un\'email.'));
 
         return $this->redirectRoute('login');
+    }
+
+    protected function messages(): array
+    {
+        return ['accept_privacy.accepted' => __('Per registrarti devi accettare i termini e il trattamento dei dati personali.')];
     }
 
     public function render()

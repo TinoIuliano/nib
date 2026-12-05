@@ -3,6 +3,7 @@ import './emoji-picker.js';
 import './guida-sito.js';
 import './calendario.js';
 import './condividi.js';
+import './cookie-consent.js';
 
 const header = document.querySelector('[data-site-header]');
 const menuButton = document.querySelector('[data-menu-toggle]');

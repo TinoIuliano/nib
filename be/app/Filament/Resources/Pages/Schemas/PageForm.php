@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Models\Page;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -39,7 +41,32 @@ class PageForm
                     ->label('Solo per utenti loggati')
                     ->helperText('Se attivo, la pagina e la voce di menù compaiono solo dopo il login.')
                     ->default(false),
-                RichEditor::make('content')
+                Repeater::make('images')
+                    ->label('Immagini')
+                    ->relationship()
+                    ->orderColumn('position')
+                    ->reorderable()
+                    ->collapsible()
+                    ->addActionLabel('Aggiungi immagine')
+                    ->itemLabel(fn (array $state): ?string => $state['caption'] ?? null)
+                    ->helperText('Mostrate in cima alla pagina, nell\'ordine scelto, ciascuna con la sua intestazione. Un PNG con sfondo trasparente resta trasparente.')
+                    ->hidden(fn (?Page $record) => filled($record?->route_name))
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('caption')
+                            ->label('Intestazione')
+                            ->placeholder('Es. Completino 2026')
+                            ->required()
+                            ->maxLength(150),
+                        FileUpload::make('path')
+                            ->label('Immagine')
+                            ->image()
+                            ->disk('public')
+                            ->directory('pages')
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->maxSize(5120)
+                            ->required(),
+                    ]),                RichEditor::make('content')
                     ->label('Contenuto')
                     ->helperText('Se vuoto, la pagina mostra «Resta connesso, arriverà a breve».')
                     ->hidden(fn (?Page $record) => filled($record?->route_name))

@@ -1154,6 +1154,9 @@
     .team-card dl div { display: flex; justify-content: space-between; gap: .75rem; }
     .team-card dt { font-weight: 600; flex: none; }
     .team-card dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+    .page-figure { margin: 0; text-align: center; }
+    .page-figure figcaption { margin-bottom: .75rem; font-size: 1.5rem; font-weight: 700; color: var(--intro-title); }
+    .page-image { display: block; width: 100%; max-width: 48rem; height: auto; margin-inline: auto; border-radius: .75rem; }
     .team-role { margin: 0; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--intro-title); }
     .team-card-empty { justify-content: center; min-height: 10rem; border-style: dashed; }
 

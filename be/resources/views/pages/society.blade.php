@@ -3,8 +3,9 @@
         <h1>{{ $page->title }}</h1>
     </section>
 
-    @if (filled(strip_tags((string) $page->content)))
-        <div class="content-panel mb-8">
+    @if ($page->images->isNotEmpty() || filled(strip_tags((string) $page->content)))
+        <div class="content-panel mb-8 space-y-4">
+            <x-pagina-immagini :page="$page" />
             <div class="space-y-3">
                 {!! \Filament\Forms\Components\RichEditor\RichContentRenderer::make($page->content)->toHtml() !!}
             </div>

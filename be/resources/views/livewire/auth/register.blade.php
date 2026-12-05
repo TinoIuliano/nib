@@ -20,6 +20,16 @@
             <label for="password_confirmation" class="mb-1 block text-sm font-medium">{{ __('Conferma password') }}</label>
             <x-password-input id="password_confirmation" model="password_confirmation" autocomplete="new-password" />
         </div>
+        <div>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" wire:model="accept_privacy" class="mt-1" required>
+                <span>{!! __('Ho letto l\':privacy e i :termini e acconsento al trattamento dei miei dati personali.', [
+                    'privacy' => '<a href="'.route('pages.show', 'privacy').'" target="_blank" rel="noopener" class="underline">'.e(__('informativa sulla privacy')).'</a>',
+                    'termini' => '<a href="'.route('pages.show', 'termini-e-condizioni').'" target="_blank" rel="noopener" class="underline">'.e(__('termini e condizioni')).'</a>',
+                ]) !!}</span>
+            </label>
+            @error('accept_privacy') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+        </div>
         <button type="submit" class="button-primary w-full"><x-icona nome="registrati" />{{ __('Registrati') }}</button>
     </form>
 

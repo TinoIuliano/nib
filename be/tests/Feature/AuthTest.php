@@ -24,13 +24,39 @@ class AuthTest extends TestCase
             ->set('email', 'mario@example.com')
             ->set('password', 'Password#2026ok')
             ->set('password_confirmation', 'Password#2026ok')
+            ->set('accept_privacy', true)
             ->call('register')
             ->assertHasNoErrors();
 
         $user = User::where('email', 'mario@example.com')->first();
         $this->assertNotNull($user);
+        $this->assertNotNull($user->privacy_accepted_at);
         $this->assertTrue($user->hasRole('socio'));
         $this->assertSame('mario', $user->name);
+    }
+
+    public function test_registrazione_senza_consenso_privacy_e_rifiutata(): void
+    {
+        Livewire::test(Register::class)
+            ->set('email', 'mario@example.com')
+            ->set('password', 'Password#2026ok')
+            ->set('password_confirmation', 'Password#2026ok')
+            ->call('register')
+            ->assertHasErrors(['accept_privacy']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'mario@example.com']);
+    }
+
+    public function test_menu_i_elenca_le_pagine_legali_e_non_il_menu_principale(): void
+    {
+        $html = $this->get('/registrati')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-info-panel', $html);
+        foreach (['privacy', 'cookie-policy', 'termini-e-condizioni'] as $slug) {
+            $this->assertStringContainsString('/pagine/'.$slug, $html);
+            $this->get('/pagine/'.$slug)->assertOk();
+        }
+        $this->assertNotContains('privacy', array_column(array_column(\App\Models\Page::menuItems(), 'params'), 0));
     }
 
     public function test_pagine_pubbliche_rispondono(): void

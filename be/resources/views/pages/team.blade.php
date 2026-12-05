@@ -4,6 +4,10 @@
         <p>{{ trans_choice(':count socio attivo|:count soci attivi', $members->count()) }}</p>
     </section>
 
+    @if ($page->images->isNotEmpty())
+        <div class="content-panel mb-8"><x-pagina-immagini :page="$page" /></div>
+    @endif
+
     @if ($members->isEmpty())
         <div class="content-panel">
             <p class="text-center text-lg">{{ __('Nessun profilo attivo.') }}</p>

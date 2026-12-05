@@ -7,6 +7,8 @@ use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -26,12 +28,14 @@ class PagesTest extends TestCase
     {
         $this->get('/')
             ->assertSeeInOrder(['Società', 'Eventi', 'Gare']);
-        $this->actingAs(User::factory()->create())->get('/')->assertSeeInOrder(['Società', 'Eventi', 'Gare', 'Squadra', 'Completino']);
+        $this->actingAs(User::factory()->create())->get('/')->assertSeeInOrder(['Società', 'Eventi', 'Gare', 'Squadra', 'Completini']);
     }
 
     public function test_pagina_vuota_mostra_resta_connesso(): void
     {
-        $this->actingAs(User::factory()->create())->get(route('pages.show', 'completino'))
+        Page::create(['title' => 'Vuota', 'slug' => 'vuota', 'is_visible' => true, 'position' => 99]);
+
+        $this->get(route('pages.show', 'vuota'))
             ->assertOk()
             ->assertSee('Resta connesso, arriverà a breve.');
     }
@@ -62,7 +66,7 @@ class PagesTest extends TestCase
         Livewire::test(ListPages::class)
             ->call('reorderTable', Page::orderByDesc('position')->pluck('id')->all());
 
-        $this->assertSame('storico-giri', Page::orderBy('position')->first()->slug);
+        $this->assertSame('termini-e-condizioni', Page::orderBy('position')->first()->slug);
     }
 
     public function test_squadra_elenca_i_profili_attivi_in_ordine_alfabetico(): void
@@ -106,4 +110,43 @@ class PagesTest extends TestCase
     public function test_societa_senza_presidente_mostra_da_nominare(): void
     {
         $this->get(route('pages.show', 'societa'))->assertSee('Da nominare');
-    }}
+    }
+
+    public function test_pagina_con_piu_immagini_e_intestazioni_modificabili_dal_pannello(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('pages/x.png', 'x');
+        $page = Page::where('slug', 'completino')->first();
+        $page->images()->delete();
+        $page->images()->create(['path' => 'pages/x.png', 'caption' => 'Completino 2026', 'position' => 0]);
+
+        $this->get(route('pages.show', 'completino'))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get(route('pages.show', 'completino'))
+            ->assertOk()
+            ->assertSeeInOrder(['Completini', 'Completino 2026', 'pages/x.png'], false)
+            ->assertDontSee('Resta connesso');
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->fillForm(['images' => [
+                ['caption' => 'Completino 2027', 'path' => [UploadedFile::fake()->image('nuova.png')], 'position' => 0],
+            ]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['Completino 2027'], $page->fresh()->images->pluck('caption')->all());
+    }
+
+    public function test_eliminando_un_immagine_si_elimina_il_file(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('pages/y.png', 'y');
+        $page = Page::where('slug', 'completino')->first();
+        $page->images()->create(['path' => 'pages/y.png', 'caption' => 'Y', 'position' => 5]);
+
+        $page->delete();
+
+        Storage::disk('public')->assertMissing('pages/y.png');
+    }
+}
