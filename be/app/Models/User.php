@@ -11,6 +11,7 @@ use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -85,6 +86,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isAdmin();
+    }
+
+    // Utenti approvati e con email verificata, in ordine alfabetico per nome
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNotNull('approved_at')
+            ->whereNotNull('email_verified_at')
+            ->orderByRaw('LOWER(COALESCE(NULLIF(first_name, \'\'), name))')
+            ->orderByRaw('LOWER(COALESCE(last_name, \'\'))');
+    }
+
+    public function displayName(): string
+    {
+        return trim($this->first_name.' '.$this->last_name) ?: $this->name;
     }
 
     public function isAdmin(): bool

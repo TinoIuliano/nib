@@ -127,6 +127,22 @@ class AdminPanelTest extends TestCase
         Storage::disk('public')->assertMissing($second);
     }
 
+    public function test_admin_assegna_piu_ruoli_a_un_utente(): void
+    {
+        $this->actingAs($this->admin());
+        Role::findOrCreate('consigliere');
+        Role::findOrCreate('moderatore');
+        $utente = User::factory()->create();
+        $utente->assignRole('socio');
+
+        Livewire::test(EditUser::class, ['record' => $utente->getRouteKey()])
+            ->fillForm(['roles' => ['socio', 'consigliere', 'moderatore']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEqualsCanonicalizing(['socio', 'consigliere', 'moderatore'], $utente->fresh()->getRoleNames()->all());
+    }
+
     public function test_eliminando_un_utente_si_eliminano_i_file_delle_sue_foto(): void
     {
         Storage::fake('public');

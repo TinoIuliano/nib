@@ -147,3 +147,5 @@ Rollback: ricaricare il backup (codice dal backup, DB reimportato dal file espor
 - Migrazione da consegnare anche come SQL: `2026_12_05_200000_create_ride_photos_table` (foto dei giri). Verificare i limiti di upload PHP (>= 5 MB, estensione GD con WebP) e che `public_html/storage` sia scrivibile.
 
 - Migrazione da consegnare anche come SQL: `2026_12_05_210000_add_profile_fields_to_users_table` (campi profilo in `users`).
+- Migrazione da consegnare anche come SQL: `2026_12_05_220000_add_societa_description` (UPDATE del testo della pagina Società in `pages.content`, solo se vuoto; in alternativa incollare il testo dal pannello admin).
+- Migrazione da consegnare anche come SQL: `2026_12_05_230000_create_presidente_consigliere_roles` (INSERT dei ruoli `presidente` e `consigliere`, guard `web`, nella tabella `roles`). Gli utenti simulati `consigliere1..4@test.local` esistono solo in locale.

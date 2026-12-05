@@ -41,16 +41,15 @@ class UserForm
                             ->autocomplete('new-password')
                             ->dehydrated(fn (?string $state) => filled($state))
                             ->helperText('Lascia vuoto per non cambiarla.'),
-                        Select::make('role')
-                            ->label('Ruolo')
+                        Select::make('roles')
+                            ->label('Ruoli')
                             ->options(UserRole::options())
+                            ->multiple()
                             ->required()
-                            ->selectablePlaceholder(false)
                             ->dehydrated(false)
-                            ->afterStateHydrated(fn (Select $component, ?User $record) => $component->state($record?->roles->first()?->name ?? UserRole::Socio->value))
+                            ->afterStateHydrated(fn (Select $component, ?User $record) => $component->state($record?->getRoleNames()->all() ?: [UserRole::Socio->value]))
                             ->disabled(fn (?User $record) => $record?->id === auth()->id())
-                            ->helperText('Admin: può fare tutto. Moderatore: modifica i giri e i loro partecipanti. Socio: utilizzatore semplice del sito. Il proprio ruolo non si può cambiare.'),
-                        DateTimePicker::make('approved_at')
+                            ->helperText('Un utente può avere più ruoli. Admin: può fare tutto. Moderatore: modifica i giri e i loro partecipanti. Presidente e Consigliere: cariche mostrate nella pagina Società, per il resto come un socio. Socio: utilizzatore semplice del sito. I propri ruoli non si possono cambiare.'),                        DateTimePicker::make('approved_at')
                             ->label('Approvato il')
                             ->seconds(false)
                             ->helperText('Vuoto = in attesa. Per avvisare l\'utente via email usa l\'azione «Approva» dall\'elenco.'),

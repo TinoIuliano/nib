@@ -31,7 +31,7 @@ class PagesTest extends TestCase
 
     public function test_pagina_vuota_mostra_resta_connesso(): void
     {
-        $this->get(route('pages.show', 'societa'))
+        $this->actingAs(User::factory()->create())->get(route('pages.show', 'completino'))
             ->assertOk()
             ->assertSee('Resta connesso, arriverà a breve.');
     }
@@ -81,4 +81,29 @@ class PagesTest extends TestCase
             ->assertSee('https://www.strava.com/athletes/1', false)
             ->assertDontSee('Aaron Nonattivo');
     }
-}
+
+    public function test_societa_mostra_presidente_sopra_e_consiglieri_sotto(): void
+    {
+        Role::findOrCreate('presidente');
+        Role::findOrCreate('consigliere');
+        $dati = ['approved_at' => now(), 'email_verified_at' => now()];
+        $presidente = User::factory()->create($dati + ['first_name' => 'Paolo', 'last_name' => 'Capo', 'email' => 'capo@example.com']);
+        $presidente->assignRole('presidente');
+        foreach (['Zoe Verdi', 'Ada Bianchi'] as $nome) {
+            [$first, $last] = explode(' ', $nome);
+            User::factory()->create($dati + ['first_name' => $first, 'last_name' => $last])->assignRole('consigliere');
+        }
+
+        $this->get(route('pages.show', 'societa'))
+            ->assertOk()
+            ->assertSeeInOrder(['Paolo Capo', 'Ada Bianchi', 'Zoe Verdi'])
+            ->assertDontSee('capo@example.com');
+
+        $this->actingAs(User::factory()->create())->get(route('pages.show', 'societa'))
+            ->assertSee('capo@example.com');
+    }
+
+    public function test_societa_senza_presidente_mostra_da_nominare(): void
+    {
+        $this->get(route('pages.show', 'societa'))->assertSee('Da nominare');
+    }}

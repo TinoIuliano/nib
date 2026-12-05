@@ -256,13 +256,15 @@ Gestite come in Fantasie D'Artista, nella stessa grafica del sito (tema chiaro/s
 - Quando esisteranno vecchie URL con una pagina equivalente, reindirizzarle con 301 puntuali in `routes/web.php`.
 
 ## Ruoli
-Spatie Permission, enum `App\Enums\UserRole`, creati dalla migrazione `2026_12_05_160000_create_user_roles` e dal seeder (il vecchio ruolo `user` è diventato `socio`; chi non ha ruolo diventa socio; i nuovi registrati sono soci). Il ruolo si assegna dal pannello admin (Utenti → Modifica → Ruolo; il proprio ruolo non è modificabile).
+Spatie Permission, enum `App\Enums\UserRole`, creati dalla migrazione `2026_12_05_160000_create_user_roles` e dal seeder (il vecchio ruolo `user` è diventato `socio`; chi non ha ruolo diventa socio; i nuovi registrati sono soci). Il ruolo si assegna dal pannello admin (Utenti → Modifica → Ruoli; un utente può avere più ruoli, es. socio + consigliere + moderatore, e i poteri si sommano; i propri ruoli non sono modificabili).
 
 | Ruolo | Permessi |
 |---|---|
 | admin | Tutto: pannello admin, modifica ed eliminazione di qualsiasi giro (anche altrui e conclusi), gestione partecipanti, utenti e pagine |
 | moderatore | Modifica i giri non conclusi (anche altrui) e aggiunge/toglie partecipanti dal dettaglio giro; non elimina giri; niente pannello admin |
 | socio | Utilizzatore semplice: crea giri, partecipa, modifica/elimina solo i propri giri non conclusi |
+| presidente | Carica sociale (migrazione `2026_12_05_230000_create_presidente_consigliere_roles`): nessun potere in più, si comporta come un socio; compare in cima al diagramma della pagina Società |
+| consigliere | Come il presidente: nessun potere in più, compare sotto il presidente nel diagramma della pagina Società |
 
 I permessi sono centralizzati in `User::canEditRide()` e `User::canDeleteRide()` (usati da `CreateRide` in modifica e da `RideDetail`). Pannello admin: solo ruolo admin (`canAccessPanel`).
 
@@ -298,6 +300,8 @@ ominatim.openstreetmap.org (connect): cambiando provider vanno aggiornati lì.
 - Pagina Squadra (slug `squadra`, vista `pages/team.blade.php`, gestita nella route `pages.show`): card dei soci attivi (approvati e con email verificata) in ordine alfabetico per nome (poi cognome), con foto, nome, email, telefono, età, peso e link Strava. Solo soci loggati.
 - La guida al sito (`<x-guida-sito>`) va aggiornata a ogni nuova funzione visibile (ultimo aggiornamento: profilo, condivisione, foto, Eventi e Gare).
 - Pannello admin: `Utenti` modifica tutti i campi (nome mostrato, email, nuova password opzionale, ruolo, date di approvazione e verifica email, nome, cognome, età, peso, Strava, telefono, foto profilo: campo `avatar_path` con `saveUploadedFileUsing` → `ImageProcessor`; il file vecchio si elimina in `EditUser::handleRecordUpdate`, la X lo rimuove); `Giri` ha i gestori relazione Partecipanti (aggiungi/rimuovi), Commenti (modifica/elimina) e Foto (elimina). Eliminando un utente si eliminano anche i file delle sue foto e del suo avatar (`User::booted`). Per notificare l'approvazione via email usare l'azione «Approva» dall'elenco (la data nel form non invia email). Ogni nuova colonna o funzione va esposta anche nel pannello admin.
+
+- Pagina Società (slug `societa`, vista `pages/society.blade.php`, pubblica): testo della pagina e diagramma «Direttivo» con le card `<x-membro-card>` (le stesse della Squadra): presidente in alto (se manca, card «Da nominare») e consiglieri sotto in ordine alfabetico. Agli ospiti le card mostrano solo foto, nome e carica; email, telefono, età, peso e Strava solo ai loggati. Il presidente si assegna dal pannello admin (ruolo `presidente`); ne viene mostrato uno solo. Il ruolo e le card sono visibili solo per utenti attivi (approvati e con email verificata, `User::scopeActive`).
 
 ## Condivisione e foto dei giri
 

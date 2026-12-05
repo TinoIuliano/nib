@@ -34,10 +34,10 @@ class EditUser extends EditRecord
     // Il ruolo non è una colonna: va sincronizzato a parte (il proprio ruolo non è modificabile)
     protected function afterSave(): void
     {
-        $role = $this->form->getRawState()['role'] ?? null;
+        $roles = array_values(array_filter((array) ($this->form->getRawState()['roles'] ?? []), fn ($role) => UserRole::tryFrom((string) $role)));
 
-        if ($this->record->id !== auth()->id() && UserRole::tryFrom((string) $role)) {
-            $this->record->syncRoles([$role]);
+        if ($this->record->id !== auth()->id() && $roles !== []) {
+            $this->record->syncRoles($roles);
         }
     }
 

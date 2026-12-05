@@ -36,14 +36,17 @@ Route::get('/pagine/{slug}', function (string $slug) {
     }
 
     if ($page->slug === 'squadra') {
-        $members = User::query()
-            ->whereNotNull('approved_at')
-            ->whereNotNull('email_verified_at')
-            ->orderByRaw('LOWER(COALESCE(NULLIF(first_name, \'\'), name))')
-            ->orderByRaw('LOWER(COALESCE(last_name, \'\'))')
-            ->get();
+        $members = User::active()->with('roles')->get();
 
         return view('pages.team', ['page' => $page, 'members' => $members]);
+    }
+
+    if ($page->slug === 'societa') {
+        return view('pages.society', [
+            'page' => $page,
+            'president' => User::active()->role('presidente')->first(),
+            'councillors' => User::active()->role('consigliere')->get(),
+        ]);
     }
 
     return view('pages.show', ['page' => $page]);

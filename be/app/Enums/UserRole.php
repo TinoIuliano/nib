@@ -6,6 +6,8 @@ enum UserRole: string
 {
     case Admin = 'admin';
     case Moderatore = 'moderatore';
+    case Presidente = 'presidente';
+    case Consigliere = 'consigliere';
     case Socio = 'socio';
 
     public function label(): string
@@ -13,6 +15,8 @@ enum UserRole: string
         return match ($this) {
             self::Admin => 'Admin',
             self::Moderatore => 'Moderatore',
+            self::Presidente => 'Presidente',
+            self::Consigliere => 'Consigliere',
             self::Socio => 'Socio',
         };
     }

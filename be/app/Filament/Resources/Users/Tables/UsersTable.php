@@ -28,7 +28,7 @@ class UsersTable
                 TextColumn::make('phone')->label('Telefono')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('age')->label('Età')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('weight')->label('Peso (kg)')->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('roles.name')->label('Ruolo')->badge()
+                TextColumn::make('roles.name')->label('Ruoli')->badge()
                     ->formatStateUsing(fn (?string $state) => UserRole::tryFrom((string) $state)?->label() ?? $state),
                 IconColumn::make('approved_at')
                     ->label('Approvato')

@@ -32,7 +32,7 @@ class UserApprovalTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(EditUser::class, ['record' => $utente->getRouteKey()])
-            ->fillForm(['role' => 'moderatore'])
+            ->fillForm(['roles' => ['moderatore']])
             ->call('save')
             ->assertHasNoFormErrors();
 
