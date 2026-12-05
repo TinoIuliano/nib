@@ -1,0 +1,358 @@
+# Manuale tecnico - Napoli in Bike
+
+## Indice
+- [Panoramica](#panoramica)
+- [Documentazione collegata](#documentazione-collegata)
+- [Stack e versioni](#stack-e-versioni)
+  - [Legami e vincoli tra i componenti](#legami-e-vincoli-tra-i-componenti)
+- [Struttura del repository](#struttura-del-repository)
+- [Ambienti](#ambienti)
+- [Comandi di avvio](#comandi-di-avvio)
+  - [Servizi disponibili in locale](#servizi-disponibili-in-locale)
+  - [Prima installazione](#prima-installazione)
+  - [File di configurazione `.env`](#file-di-configurazione-env)
+  - [Avvio quotidiano](#avvio-quotidiano)
+  - [Altri comandi utili](#altri-comandi-utili)
+- [Deploy su public_html](#deploy-su-public_html)
+- [Pagine di errore HTTP](#pagine-di-errore-http)
+- [Ruoli](#ruoli)
+- [Giri](#giri)
+- [Commenti ai giri](#commenti-ai-giri)
+- [Notizie dal ciclismo](#notizie-dal-ciclismo)
+- [Guida al sito](#guida-al-sito)
+- [Sitemap e robots](#sitemap-e-robots)
+- [Menu dell'header](#menu-dellheader)
+- [Autenticazione](#autenticazione)
+- [Piano di sviluppo e stato delle attività](#piano-di-sviluppo-e-stato-delle-attività)
+
+## Panoramica
+Sito di Napoli in Bike (logo in `doc/logo`). Stack e struttura derivati da Fantasie D'Artista; oggi è una base pulita con header, footer, tema chiaro/scuro, registrazione e login (solo nome, email e password), area personale e pannello admin. Il resto va costruito.
+
+## Documentazione collegata
+| Documento | Contenuto |
+|---|---|
+| [SR](../sr/SR_NapoliInBike.md) | Storico delle richieste |
+| [PROMEMORIA_RILASCI](PROMEMORIA_RILASCI.md) | Procedura operativa dei rilasci su Netsons |
+| AF (`doc/af`) | Ruoli, requisiti funzionali, regole di business (da scrivere) |
+| AT (`doc/at`) | Architettura, sicurezza, piano di implementazione (da scrivere) |
+| DB (`doc/db`) | Schema e script SQL (da scrivere) |
+| MU (`doc/mu`) | Manuale utente (da scrivere a sito pronto) |
+| [Regole di lavoro](../../.github/copilot-instructions.md) | Istruzioni per l'assistente |
+
+## Stack e versioni
+| Componente | Versione | Vincolo | Cos'è e ruolo nel sito |
+|---|---|---|---|
+| PHP | 8.4.28 | `^8.3` | Linguaggio del backend; versione imposta dall'hosting |
+| Laravel (`laravel/framework`) | 13.45.0 | `^13.17` | Framework di base: routing, database (Eloquent e migrazioni), autenticazione, validazione, email, template Blade |
+| Filament (`filament/filament`) | 5.12.4 | `^5.12` | Pannello di amministrazione `/admin` |
+| Livewire (`livewire/livewire`) | 4.4.11 | `^4.4` | Componenti dinamici lato server (login, registrazione, recupero password); è anche il motore di Filament |
+| Spatie Laravel Permission | 8.5.2 | `^8.5` | Ruoli (`admin`, `user`) e permessi |
+| Laravel Tinker | 3.2.0 | `^3.0` | Console interattiva (solo diagnostica) |
+| Laravel Boost | 2.11.1 | dev | Strumenti di sviluppo per l'assistente (solo `require-dev`, non va in produzione) |
+| Tailwind CSS | 4.3.5 | `^4.0.0` | Stile dell'interfaccia pubblica |
+| Leaflet | 1.9.4 | `^1.9.4` | Mappa per il punto di incontro dei giri (tile OpenStreetMap) |
+| Vite | 8.4.1 | `^8.0.0` | Compila CSS e JS (in produzione `npm run build`) |
+| laravel-vite-plugin | 3.2.1 | `^3.1` | Integra Vite con Laravel |
+| Font Inter e Sora (`@fontsource-variable`) | 5.x | `^5.3.0` | Caratteri serviti dal sito (nessun CDN esterno) |
+| Blade | incluso in Laravel | | Motore dei template |
+| MariaDB | 10.11.19 | | Database; gestione con phpMyAdmin |
+
+### Legami e vincoli tra i componenti
+```mermaid
+flowchart TD
+    PHP[PHP 8.3+] --> LV[Laravel 13]
+    LV --> LW[Livewire 4.4.8+]
+    LV --> SP[Spatie Permission 8]
+    LW --> FI[Filament 5]
+    LV --> FI
+    SP -.ruoli e accesso al pannello.-> FI
+    TW[Tailwind 4] --> VI[Vite 8]
+    LVP[laravel-vite-plugin 3] --> VI
+```
+- **Filament ↔ Livewire**: Filament 5 richiede Livewire `^4.4.8`; i due pacchetti vanno aggiornati insieme.
+- **Filament ↔ Laravel**: Filament accetta Laravel 11, 12 e 13; un salto di Laravel è possibile solo se anche le altre librerie lo supportano.
+- **Spatie Permission ↔ Laravel**: la versione 8 supporta solo Laravel 12 e 13 e richiede PHP 8.3 o superiore.
+- **Livewire ↔ Laravel**: Livewire 4 supporta Laravel da 10 a 13.
+- **PHP**: l'hosting deve restare compatibile con tutti i pacchetti prima di ogni aggiornamento (Laravel 13 e Spatie 8 richiedono almeno PHP 8.3).
+- **Tailwind ↔ Vite**: `@tailwindcss/vite` 4 funziona con Vite 5-8; `laravel-vite-plugin` 3 richiede Vite `^8`. Un nuovo Vite maggiore richiede prima il plugin aggiornato.
+- **Filament usa il proprio CSS**: il pannello `/admin` non dipende da Tailwind del sito, che riguarda solo le pagine pubbliche.
+- **Accesso al pannello**: `User::canAccessPanel()` ammette solo il ruolo `admin` (Spatie); i ruoli sono creati da `DatabaseSeeder`.
+- **Docker ↔ `.env`**: `DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD` devono essere identici nel `.env` della radice (letto da Docker per creare il DB) e in `be/.env` (letto da Laravel).
+- **Regola pratica**: aggiornare un pacchetto alla volta, a partire da quello più in basso nel grafico, e controllare con `composer update --dry-run` quali pacchetti trascina con sé.
+
+Le versioni sono quelle di `be/composer.lock` e di `be/node_modules` (rilevate il 2026-12-05). Regola: usare sempre le ultime versioni stabili, verificate su fonti ufficiali, ed eseguire `composer audit` a ogni rilascio. Aggiornare questa tabella a ogni aggiornamento delle dipendenze.
+
+## Struttura del repository
+```
+nib/
+├── .github/copilot-instructions.md   regole di lavoro
+├── be/                               applicazione Laravel
+│   ├── app/Livewire/Auth/            login, registrazione, recupero password
+│   ├── config/menu.php               voci del menu dell'header
+│   ├── resources/views/              layout, home, area personale, errors/
+│   └── routes/web.php
+├── doc/                              af, at, db, mt, mu, sr, logo
+├── docker/php/                       Dockerfile e php.ini
+├── docker-compose.yml
+├── .env                              solo Docker (non versionato)
+└── rilascio/                         pacchetti di rilascio (non versionato)
+```
+
+## Ambienti
+| Ambiente | Descrizione |
+|---|---|
+| Locale | Docker Desktop con `docker-compose.yml`: container `app` (PHP 8.4 e Composer), `node`, `db` (MariaDB 10.11), `phpmyadmin` e `mailpit`; nessuna installazione sul PC. Servono **due file `.env`**: quello nella radice (credenziali del database, per Docker) e `be/.env` (configurazione di Laravel) |
+| Produzione | Hosting Netsons condiviso (cPanel, senza SSH) con `public_html`; file `.env` creato sul server, mai nel repository |
+
+I segreti (DB, SMTP, chiave applicativa) stanno solo nei file `.env`.
+
+## Comandi di avvio
+Sezione da mantenere aggiornata a ogni nuova componente. Tutti i comandi si lanciano da PowerShell nella radice del progetto, con Docker Desktop avviato.
+
+### Servizi disponibili in locale
+| Servizio | Indirizzo | Scopo |
+|---|---|---|
+| Sito (Laravel) | http://localhost:8001 | Applicazione |
+| Pannello admin | http://localhost:8001/admin | Filament |
+| phpMyAdmin | http://localhost:8081 | Gestione DB |
+| Mailpit | http://localhost:8026 | Email di test |
+| Vite | http://localhost:5174 | Asset in sviluppo |
+
+Le porte sono diverse da quelle di Fantasie D'Artista (8000, 8080, 8025, 5173) per poter tenere accesi entrambi i progetti.
+
+### Prima installazione
+Requisiti: Docker Desktop avviato e Git. Non servono PHP, Composer, Node né MariaDB sul PC.
+
+1. **Scaricare il progetto** e aprire un terminale nella radice (la cartella con `docker-compose.yml`):
+   ```powershell
+   git clone https://github.com/TinoIuliano/nib.git
+   cd nib
+   ```
+2. **Creare i due file `.env`** (esclusi da Git):
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item be/.env.example be/.env
+   ```
+   Su macOS/Linux: `cp .env.example .env` e `cp be/.env.example be/.env`.
+3. **Impostare le password**: sostituire ogni `cambiami`. `DB_DATABASE`, `DB_USERNAME` e `DB_PASSWORD` devono essere **identici** nei due file; `DB_ROOT_PASSWORD` esiste solo nel `.env` della radice; in `be/.env` impostare anche `ADMIN_EMAIL` (in questo progetto `info@tinoiuliano.com`) e `ADMIN_PASSWORD` (credenziali per `/admin`; se la password contiene `#` metterla tra virgolette doppie). Nel `be/.env.example` resta il segnaposto `admin@example.test`.
+4. **Costruire e avviare** i container (al primo avvio `app` esegue `composer install` e `node` esegue `npm install`: attendere qualche minuto, `docker compose logs -f app` mostra l'avanzamento):
+   ```powershell
+   docker compose build
+   docker compose up -d
+   ```
+5. **Preparare l'applicazione** (solo la prima volta):
+   ```powershell
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate --seed
+   docker compose exec app php artisan storage:link
+   ```
+6. **Verificare**: aprire http://127.0.0.1:8001 (sito), http://127.0.0.1:8001/admin, http://localhost:8081 e http://localhost:8026. Prova rapida: `docker compose exec app php artisan test`.
+
+Note:
+- Il database creato da Docker è **vuoto**: lo riempie `migrate --seed` (ruoli `admin` e `user` e account amministratore, già approvato e con email verificata).
+- Il seeder cerca l'admin per `ADMIN_EMAIL` e non ne aggiorna la password: se cambi `ADMIN_EMAIL` o `ADMIN_PASSWORD` dopo la prima installazione, il DB non cambia da solo. Modifica l'utente dal pannello (Utenti) o ripeti l'installazione da zero, altrimenti `db:seed` crea un secondo admin con la nuova email.
+- Dopo aver modificato `be/.env` riavviare il sito: `docker compose restart app`.
+- Se una porta è occupata, fermare l'altro programma che la usa o cambiare la porta in `docker-compose.yml`.
+- Per ripartire da zero (cancella il database): `docker compose down -v` e ripetere dal passo 4.
+
+### File di configurazione `.env`
+Sono **due** e non vanno mai versionati né condivisi (contengono password).
+
+**1. `.env` nella radice** (modello `.env.example`): letto solo da Docker Compose, serve a creare il database al primo avvio.
+
+| Variabile | Significato |
+|---|---|
+| `DB_DATABASE` | Nome del database creato in MariaDB (`napoliinbike`) |
+| `DB_USERNAME` | Utente del database usato dall'app |
+| `DB_PASSWORD` | Password di quell'utente |
+| `DB_ROOT_PASSWORD` | Password di `root` di MariaDB (la usa phpMyAdmin) |
+
+Il database viene creato una sola volta, al primo avvio del container `db`: se si cambiano questi valori dopo, MariaDB li ignora finché non si elimina il volume (`docker compose down -v`).
+
+**2. `be/.env`** (modello `be/.env.example`): letto da Laravel.
+
+| Variabile | Valore in locale | Significato |
+|---|---|---|
+| `APP_NAME` | `"Napoli in Bike"` | Nome del sito (anche mittente delle email) |
+| `APP_ENV` / `APP_DEBUG` | `local` / `true` | Ambiente; con `true` gli errori mostrano i dettagli (mai in produzione) |
+| `APP_URL` | `http://localhost:8001` | Indirizzo del sito, usato nei link delle email |
+| `APP_KEY` | generata | Chiave di cifratura: `php artisan key:generate`. Se cambia, le sessioni decadono |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | a scelta | Account amministratore creato dal seeder; senza non viene creato |
+| `APP_LOCALE`, `APP_FALLBACK_LOCALE`, `APP_FAKER_LOCALE` | `it`, `it`, `it_IT` | Lingua del sito |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mariadb`, `db`, `3306` | Collegamento al database: `db` è il nome del servizio Docker |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | come nel `.env` della radice | Devono coincidere con quelli del file della radice |
+| `SESSION_DRIVER`, `CACHE_STORE` | `file` | Dove si salvano sessioni e cache |
+| `QUEUE_CONNECTION` | `sync` | Le email partono subito, senza worker |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT` | `smtp`, `mailpit`, `1025` | Le email vanno in Mailpit (nessuna mail esce davvero) |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | a scelta | Mittente delle email |
+| `LOG_LEVEL` | `warning` | Livello dei log in `storage/logs` |
+| `PUBLIC_DISK_ROOT` | assente in locale | Solo produzione: percorso assoluto di `public_html/storage` (vedi [Deploy](#deploy-su-public_html)) |
+
+**Produzione** (file `.env` in `~/napoliinbike/`, permessi 0600, creato a mano sul server): cambiano `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<dominio>`, i dati del database dell'hosting (nome e utente con il prefisso cPanel), `MAIL_*` con le credenziali SMTP reali, `SESSION_DRIVER`/`CACHE_STORE` su `database` e `PUBLIC_DISK_ROOT`. `QUEUE_CONNECTION` resta `sync`. Password e `APP_KEY` di produzione si conservano solo sul server e nella copia di sicurezza dell'utente: mai nel repository né in chiaro nella documentazione.
+
+### Avvio quotidiano
+```powershell
+docker compose up -d    # avvia sito (artisan serve), asset (vite), db, phpmyadmin, mailpit
+```
+
+### Altri comandi utili
+```powershell
+docker compose ps                                  # stato dei container
+docker compose logs -f app                         # log di un servizio
+docker compose exec app php artisan test           # test automatici
+docker compose exec app composer audit             # vulnerabilità delle dipendenze PHP
+docker compose exec node npm audit                 # vulnerabilità delle dipendenze JS
+docker compose exec node npm run build             # build asset per produzione
+docker compose exec app php artisan migrate:fresh --seed   # ricrea il DB locale (cancella i dati)
+docker compose restart node                        # se una modifica a CSS/JS non compare
+docker compose stop                                # ferma i container (i dati restano)
+docker compose down                                # rimuove i container (i dati restano nel volume)
+docker compose down -v                             # rimuove anche il volume del DB (cancella i dati)
+```
+Per prestazioni migliori `vendor/`, `node_modules/`, viste compilate, sessioni e cache stanno in volumi Docker e non sul disco Windows: le cartelle viste da Windows in `be/` non sono aggiornate (servono solo all'IDE). Dopo una modifica a `composer.json` o `package.json`: `docker compose exec app composer install` / `docker compose exec node npm install`.
+
+## Deploy su public_html
+Il rilascio segue la **stessa procedura di Fantasie D'Artista** e va su un nuovo hosting Netsons con le stesse caratteristiche: cPanel, **senza SSH**, solo FTP, File Manager e phpMyAdmin. Senza SSH non si eseguono `artisan`, `composer` né `npm` sul server: tutto si prepara in locale (Docker) e si carica come ZIP. I dettagli operativi (tipi di rilascio, staging, ZIP, SQL, backup, verifiche, rollback) sono in [PROMEMORIA_RILASCI](PROMEMORIA_RILASCI.md), da leggere sempre prima di preparare un pacchetto.
+
+I pacchetti si generano in `rilascio/nib-v<N>/` (esclusa da Git). La cartella la crea l'utente e vi inserisce `backup/` con i dati della versione precedente estratti dalla produzione; non decidere da soli se usarla.
+
+L'applicazione Laravel si divide in due parti, per non esporre codice e segreti:
+
+```mermaid
+flowchart LR
+    subgraph Fuori dalla radice web
+        APP[napoliinbike/ : app, config, vendor, storage, .env]
+    end
+    subgraph public_html
+        PUB[index.php, build/, .htaccess, images/, theme.js, storage - immagini caricate]
+    end
+    PUB -->|index.php punta ad APP| APP
+```
+
+Particolarità del pacchetto di produzione:
+- `public_html/index.php` usa `$basePath = dirname(__DIR__).'/napoliinbike'`, carica `vendor/autoload.php` e `bootstrap/app.php` da quel percorso e chiama `$app->usePublicPath(__DIR__)`. Non si usa quello di `be/public`.
+- `public_html/.htaccess` forza HTTPS e `www` (esclusa `/.well-known/`) e mantiene le regole standard di Laravel.
+- Senza SSH non si può creare il link `public/storage`: il disco `public` legge `PUBLIC_DISK_ROOT` (percorso assoluto di `public_html/storage`, già previsto in `config/filesystems.php`).
+- `.env` creato a mano sul server, con soli segnaposto nel modello consegnato (`INSERIRE_...`).
+
+Procedura sintetica (dettagli nel promemoria):
+1. In locale: test verdi, `composer audit`, `composer install --no-dev --optimize-autoloader`, `npm run build`.
+2. Creare il DB vuoto dal cPanel e importare con phpMyAdmin gli script SQL (mai `migrate` sul server).
+3. Caricare l'app (senza `public`) in `~/napoliinbike/` e il contenuto di `public` in `public_html/`.
+4. Creare il `.env` di produzione e rendere scrivibili `storage` e `bootstrap/cache` (755).
+5. Svuotare `storage/framework/views` dopo ogni caricamento di codice.
+6. Verificare HTTPS, home, `/accedi`, `/registrati`, `/admin`, invio email, pagina 404.
+
+I valori dell'hosting (utente cPanel, prefisso del DB, dominio, versione PHP) sono da definire all'attivazione del nuovo piano e vanno poi riportati nella tabella «Contesto fisso dell'hosting» del promemoria. Prima di toccare un `public_html` già occupato, backup di file e DB.
+
+## Pagine di errore HTTP
+Gestite come in Fantasie D'Artista, nella stessa grafica del sito (tema chiaro/scuro, header e footer):
+- **404**: ogni indirizzo inesistente mostra `resources/views/errors/404.blade.php`. Il codice HTTP resta **404** (niente soft 404) e la pagina ha `noindex, follow`. Laravel invia da solo alla vista ogni rotta non trovata.
+- **401, 403, 419, 429**: vista `errors/<codice>.blade.php` basata sul componente `x-errore-pagina` (titolo, testo, pulsante di azione: «Accedi» per 401 e 403 agli ospiti, «Torna indietro» per 419), sempre `noindex`.
+- **500 e 503**: pagine **autonome** (HTML e CSS inline, nessun accesso al database né al layout) per funzionare anche quando l'errore dipende da quelli; `prefers-color-scheme` per il tema scuro.
+- Qualsiasi altro codice usa la pagina generica di Laravel; per aggiungerne uno creare `errors/<codice>.blade.php` con `x-errore-pagina`.
+- Con `APP_DEBUG=true` in locale Laravel mostra la pagina di debug al posto della 500: per vedere la pagina vera provarla con `APP_DEBUG=false` o con i test.
+- Test: `tests/Feature/ErrorPagesTest.php`.
+- Quando esisteranno vecchie URL con una pagina equivalente, reindirizzarle con 301 puntuali in `routes/web.php`.
+
+## Ruoli
+Spatie Permission, enum `App\Enums\UserRole`, creati dalla migrazione `2026_12_05_160000_create_user_roles` e dal seeder (il vecchio ruolo `user` è diventato `socio`; chi non ha ruolo diventa socio; i nuovi registrati sono soci). Il ruolo si assegna dal pannello admin (Utenti → Modifica → Ruolo; il proprio ruolo non è modificabile).
+
+| Ruolo | Permessi |
+|---|---|
+| admin | Tutto: pannello admin, modifica ed eliminazione di qualsiasi giro (anche altrui e conclusi), gestione partecipanti, utenti e pagine |
+| moderatore | Modifica i giri non conclusi (anche altrui) e aggiunge/toglie partecipanti dal dettaglio giro; non elimina giri; niente pannello admin |
+| socio | Utilizzatore semplice: crea giri, partecipa, modifica/elimina solo i propri giri non conclusi |
+
+I permessi sono centralizzati in `User::canEditRide()` e `User::canDeleteRide()` (usati da `CreateRide` in modifica e da `RideDetail`). Pannello admin: solo ruolo admin (`canAccessPanel`).
+
+## Giri
+- **Creazione**: dall'area personale il pulsante «Crea un giro» (`/area-personale/nuovo-giro`, componente `App\Livewire\Rides\CreateRide`; richiede login ed email verificata, e il login richiede l'approvazione). Campi obbligatori: nome, data e ora di inizio (futura), data e ora di fine (dopo l'inizio), difficoltà (`App\Enums\Difficulty`: relax, facile, medio, alto) e punto di incontro; la descrizione è facoltativa.
+- **Mappa**: Leaflet con tile OpenStreetMap (`be/resources/js/ride-map.js`, funzione Alpine `rideMap`), aperta su Napoli e provincia (centro 40.86, 14.40, zoom 10). Un tocco posiziona il pin e valorizza `meeting_lat`/`meeting_lng`. Servono accesso a `tile.openstreetmap.org` e rispetto della loro [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) (traffico contenuto; per volumi alti usare un provider dedicato).
+- **Home**: `App\Livewire\Rides\RideList` (solo per utenti loggati: agli ospiti la home non mostra i giri) elenca tutti i giri per data di inizio decrescente (10 per pagina), con organizzatore, difficoltà e partecipanti, con il pulsante «Dettagli Giro» accanto a «Partecipa».
+- **Ricerca indirizzo**: sopra la mappa un campo cerca l'indirizzo con Nominatim (OpenStreetMap, priorità all'area di Napoli) e avvicina la mappa; il punto resta da selezionare con un tocco. La CSP (pp/Http/Middleware/SecurityHeaders.php) autorizza 	ile.openstreetmap.org (immagini) e 
+ominatim.openstreetmap.org (connect): cambiando provider vanno aggiornati lì.
+- **Dettaglio**: /giri/{id} (RideDetail, solo loggati) mostra nome dell'organizzatore in colore distinto (.ride-organizer), descrizione, anteprima della mappa con il punto di incontro (idePreview), partecipanti e pulsante di partecipazione.
+- **Partecipazione**: pulsante «Partecipa» / «Togli la partecipazione» per gli utenti loggati; non per l'organizzatore né per i giri conclusi; gli ospiti vedono «Accedi per partecipare».
+- **Modifica** (organizzatore, moderatore e admin; pulsante «Modifica giro» nel dettaglio; `/giri/{id}/modifica`, riusa `CreateRide` con il giro precaricato, mappa col punto esistente): stessi campi e validazioni della creazione; la data di inizio può restare invariata anche se già passata. I partecipanti restano iscritti. Altri utenti: 403.
+- **Eliminazione** (organizzatore e admin; dal dettaglio; `RideDetail::deleteRide`): pannello di conferma con select facoltativa di un nuovo organizzatore (utenti approvati, partecipanti per primi). Se scelto, il giro resta attivo col nuovo organizzatore (rimosso dai partecipanti); se nessuno, eliminazione fisica del giro (partecipanti in cascata). Altri utenti: 403.
+- **Grafica**: titolo giro `.ride-title`, organizzatore in evidenza `.ride-organizer-line`, divisore `.ride-divider` tra descrizione e partecipanti, partecipanti in verde (come relax), pulsante «Cerca» senza a capo.
+- **Storico giri**: pagina `/storico-giri` (rotta `rides.history`, solo loggati; riusa `RideList` con `history=true`) con i giri conclusi (`ends_at` passata) per data di inizio decrescente, con organizzatore e partecipanti. La home mostra solo i giri non ancora conclusi. Voce di menu «Storico Giri»: riga della tabella `pages` con `route_name = rides.history` (migrazione `2026_12_05_150000`), visibile solo ai loggati, ordinabile dal pannello admin come le altre. I giri conclusi non sono modificabili né eliminabili dall'organizzatore (403, pulsanti nascosti): solo l'admin, dal pannello «Giri» (`App\Filament\Resources\Rides\RideResource`: modifica ed eliminazione, nessuna creazione).
+- **Dati**: tabelle `rides` e `ride_user` (pivot con chiave primaria composta), modello `App\Models\Ride`. Test: `tests/Feature/RideTest.php`.
+
+## Commenti ai giri
+
+- Nel dettaglio del giro (componente Livewire `RideComments`, tabella `ride_comments`) ogni utente approvato e verificato può commentare; i commenti sono di primo livello, salvo le risposte a un commento specifico (`parent_id`, annidabili).
+- L'autore può modificare/eliminare il proprio commento entro 5 minuti dalla creazione e solo se non ha ricevuto risposte; dopo si congela (`RideComment::isFrozen()`, `User::canManageComment()`).
+- Admin e moderatori possono modificare/eliminare qualsiasi commento in ogni momento. L'eliminazione di un commento elimina anche le sue risposte.
+- Il messaggio "Giro concluso." (lista e dettaglio) è in rosso (`.ride-finished`).
+- Divieto di link: la regola `App\Rules\NoUrl` (schemi `://`, `www.`, `mailto:`, domini con TLD comuni) è applicata a nome e descrizione del giro, commenti/risposte/modifiche e nome in registrazione. Nuovi input di testo libero devono usarla.
+- Emoji: si possono scrivere/incollare direttamente (colonne `utf8mb4`) o scegliere dal selettore `<x-emoji-picker>` (Alpine `emojiPicker` in `resources/js/emoji-picker.js`, elenco `EMOJIS`), presente in nuovo commento, risposta e modifica.
+
+## Profilo utente
+
+- Registrazione: solo email e password. `users.name` è il nome mostrato nel sito: alla registrazione vale la parte locale dell'email, poi diventa «Nome Cognome» quando l'utente li compila.
+- Area personale → «Modifica profilo» (`/area-personale/profilo`, route `profile.edit`, componente `App\Livewire\Account\Profile`): nome, cognome (senza link), foto profilo, età (10–110), peso in kg (20–300), link Strava (solo `https://…strava.com/…` o `https://strava.app.link/…`), telefono. Tutti facoltativi.
+- Colonne in `users` (migrazione `2026_12_05_210000_add_profile_fields_to_users_table`, da consegnare anche come SQL): `first_name`, `last_name`, `avatar_path`, `age`, `weight`, `strava_url`, `phone`.
+- Foto profilo: `ImageProcessor` come le foto dei giri, in `avatars/{id}` sul disco `public`; la sostituzione o la rimozione elimina il file precedente.
+- Pagina Squadra (slug `squadra`, vista `pages/team.blade.php`, gestita nella route `pages.show`): card dei soci attivi (approvati e con email verificata) in ordine alfabetico per nome (poi cognome), con foto, nome, email, telefono, età, peso e link Strava. Solo soci loggati.
+- La guida al sito (`<x-guida-sito>`) va aggiornata a ogni nuova funzione visibile (ultimo aggiornamento: profilo, condivisione, foto, Eventi e Gare).
+- Pannello admin: `Utenti` modifica tutti i campi (nome mostrato, email, nuova password opzionale, ruolo, date di approvazione e verifica email, nome, cognome, età, peso, Strava, telefono, foto profilo: campo `avatar_path` con `saveUploadedFileUsing` → `ImageProcessor`; il file vecchio si elimina in `EditUser::handleRecordUpdate`, la X lo rimuove); `Giri` ha i gestori relazione Partecipanti (aggiungi/rimuovi), Commenti (modifica/elimina) e Foto (elimina). Eliminando un utente si eliminano anche i file delle sue foto e del suo avatar (`User::booted`). Per notificare l'approvazione via email usare l'azione «Approva» dall'elenco (la data nel form non invia email). Ogni nuova colonna o funzione va esposta anche nel pannello admin.
+
+## Condivisione e foto dei giri
+
+- Nel dettaglio giro: icona di condivisione `<x-condividi>` (come fantasiedartista) accanto alla difficoltà; apre il dialog nel layout (`resources/js/condividi.js`: Facebook, Instagram, TikTok, WhatsApp, Telegram, X, Pinterest, copia link; sul touch usa la condivisione nativa). Il link punta a `rides.show`, quindi chi non è loggato passa dal login.
+- Foto: tabella `ride_photos` (`ride_id`, `user_id`, `path`), modello `RidePhoto`, componente Livewire `RidePhotos`. File su disco `public` in `ride-photos/` (in produzione `PUBLIC_DISK_ROOT`, vedi Deploy). JPG/PNG/WebP, max 5 MB ciascuna, max 30 per giro. Elaborazione con `App\Services\ImageProcessor` (copiato da fantasiedartista): validazione del contenuto, ridimensionamento a 2000 px, ricodifica in WebP senza EXIF, varianti 240/480/960 px (le miniature usano la 480).
+- Chi aggiunge (anche a giro concluso): organizzatore, partecipanti, moderatori, admin (`User::canAddRidePhotos`). Chi elimina: autore, moderatori, admin (`canManagePhoto`). Eliminando il giro o la foto i file vengono rimossi.
+- Galleria: griglia di miniature con lightbox Alpine (frecce, Esc, scorrimento con tastiera).
+- Rilascio: la migrazione `2026_12_05_200000_create_ride_photos_table` va consegnata anche come SQL; `upload_max_filesize` e `post_max_size` del server devono essere ≥ 5 MB; serve l'estensione PHP GD con WebP.
+## Notizie dal ciclismo
+
+- Componente `<x-news-ciclismo>` (`resources/views/components/news-ciclismo.blade.php`), mostrato in home subito sotto «Giri in programma» (e agli ospiti sotto il box di accesso) e nell'area personale sotto la pulsantiera.
+- Dati: `App\Support\CyclingNews::latest()` legge in parallelo i feed RSS attivi della tabella `news_feeds` (RSS 2.0 e Atom; di default Cicloweb, Bikeitalia, Cyclinside, tutti italiani), li unisce per data decrescente e tiene al massimo 10 notizie (`MAX_ITEMS`). Cache 30 minuti (5 se nessun feed risponde); un feed non raggiungibile viene ignorato e la sezione sparisce se non c'è nulla. Solo titolo, fonte e data, link al sito originale (`noopener`). Le fonti si gestiscono dal pannello admin, voce «Feed notizie» (`NewsFeedResource`: aggiungi, modifica, attiva/disattiva, elimina, riordina); ogni salvataggio svuota la cache (`NewsFeed::booted`). La migration `2026_12_05_180000_create_news_feeds_table` inserisce i tre feed iniziali: al rilascio va consegnata anche come SQL (tabella + INSERT). Nei test le richieste reali sono bloccate (`Http::preventStrayRequests()` in `tests/TestCase.php`).
+
+## Guida al sito
+
+- Stile di fantasiedartista: invito «Ti serve una mano?» dopo 5 secondi (solo in home e area personale, una volta per visita: `sessionStorage` chiave `guida-sito`) e tour a passi con evidenziazione. Componente `<x-guida-sito>` (passi per zona: home, area personale, sito), script `resources/js/guida-sito.js`, stili `.guide-*`.
+- I passi puntano agli elementi con `data-tour="..."` (box della home, giri, notizie, pulsanti dell'area personale, link Area personale/Registrati nel menu); i passi il cui elemento manca vengono saltati. Il tour si riavvia dal link «Guida al sito» nel footer. Per aggiungere un passo: attributo `data-tour` sull'elemento + voce in `guida-sito.blade.php`.
+
+## Sitemap e robots
+
+- `/sitemap.xml` (`SeoController::sitemap`): home e pagine statiche visibili (senza `route_name`, quindi esclusi lo Storico Giri e le pagine nascoste), con `lastmod`. I giri, l'area personale e il login non sono pubblici e non compaiono.
+- `/robots.txt` (`SeoController::robots`) è generato dalla rotta: indica la sitemap e blocca admin, area personale, giri, storico, accedi, registrati. Il file statico `public/robots.txt` è stato rimosso: al rilascio non va ricreato né lasciato in `public_html` (altrimenti coprirebbe la rotta).
+
+## Eventi e Gare 2027
+
+- Pagine pubbliche `/eventi` (`events.index`) e `/gare` (`races.index`), viste `resources/views/calendar/*.blade.php` che usano `<x-calendario>`: elenco per regione (ordine alfabetico, «Più regioni» in testa), ricerca lato client (`resources/js/calendario.js`, attributi `data-cal-*`), link esterni con `rel="noopener noreferrer"`.
+- Dati statici in `app/Support/Calendario/` (`EventiAmatoriali`, `GareAgonistiche`, base `Calendario`). Riga: `[dal, al|null, nome, luogo, provincia, regione, tipo, confermata, info|null, link|null]`. `confermata=false` mostra il badge «Data da confermare».
+- Per aggiornare: modificare l'elenco nella classe e verificare le date sui siti degli organizzatori. Fonti: UISP, Cyclonline, Velunite, maratona.it, ARI, calendario UCI. Le randonnée ARI 2027 sono ancora poco pubblicate.
+- Le pagine Eventi/Gare sono nella tabella `pages` con `route_name`; `/pagine/eventi` reindirizza a `/eventi`.
+
+### Pagine riservate (`pages.login_required`)
+
+Squadra, Completino e Storico Giri sono visibili nel menu e raggiungibili solo da loggati (`/pagine/{slug}` rimanda al login). Flag modificabile dal pannello admin («Solo per utenti loggati»). La sitemap elenca solo pagine visibili e non riservate. Il saluto «Ciao, nome» è presente solo nel riquadro della home, non nell'header.
+## Template email
+Tutte le email del sito (notifiche e mailable markdown) usano i template pubblicati in `be/resources/views/vendor/mail` e `vendor/notifications/email.blade.php`: logo in testa (`asset('images/logo.png')`, URL assoluto basato su `APP_URL`), pulsanti e link nel blu del brand, footer con nome sito, link e «© anno Napoli in Bike. Tutti i diritti riservati.». Le stringhe di sistema (saluto, testo sotto il pulsante) sono tradotte in `be/lang/it.json`. Per una nuova email usare `MailMessage` o `<x-mail::message>` senza creare layout propri. Test: `tests/Feature/MailTemplateTest.php`. In produzione `APP_URL` deve essere il dominio reale, altrimenti il logo non si carica.
+
+## Menu dell'header
+Le voci si aggiungono in `be/config/menu.php`: `main` per il menu principale e `legal` per il menu «i» (mostrato solo se non vuoto). Formato: `['label', 'route', 'params'?, 'active'?]`.
+
+**Pagine del sito (menu hamburger)**: tabella `pages` (titolo, slug, contenuto, posizione, visibilità; modello `App\Models\Page`), create dalla migrazione `2026_12_05_140000_create_pages_table` con Società, Eventi, Squadra, Completino. Le voci visibili vengono accodate a `main` di `config/menu.php` (`Page::menuItems()`, ordinate per `position`; se il DB non risponde il menu resta senza di esse). Le pagine con `route_name` valorizzato (Storico Giri) puntano a una rotta e non hanno contenuto proprio. URL `/pagine/{slug}` (rotta `pages.show`, vista `resources/views/pages/show.blade.php`): senza contenuto mostra «Resta connesso, arriverà a breve.»; pagine nascoste o inesistenti danno 404. Nel pannello admin «Pagine e menù» (`App\Filament\Resources\Pages\PageResource`) si creano, modificano (titolo, indirizzo, visibilità, contenuto con editor ricco), eliminano e si riordinano col trascinamento (`reorderable('position')`): l'ordine della tabella è l'ordine del menu. Test: `tests/Feature/PagesTest.php`. Al rilascio la migrazione crea le pagine iniziali.
+
+## Autenticazione
+Registrazione con **approvazione admin**: il nuovo iscritto (ruolo `user`) ha `users.approved_at` nullo e non può accedere finché un amministratore non lo approva (il login lo rifiuta con un messaggio dedicato). Dopo la registrazione si viene portati al login con un avviso; la mail di verifica parte comunque. Gli utenti esistenti alla migrazione e l'admin del seeder sono approvati. Gestione nel pannello Filament, voce **Utenti** (`be/app/Filament/Resources/Users`): elenco filtrato di default sugli «In attesa» con badge del conteggio nel menu, azioni Approva (singola e multipla), Revoca, Vedi, Modifica (nome, email) e Elimina (non per sé stessi né per gli admin). All'approvazione l'utente riceve la mail `App\Notifications\UserApproved`. Metodi del modello: `isApproved()`, `approve()`, `revokeApproval()`. Test: `tests/Feature/UserApprovalTest.php`.
+
+Componenti Livewire in `be/app/Livewire/Auth`: registrazione (nome, email, password con conferma), login, recupero e reset password, verifica email. Ruoli Spatie `admin` e `user` (ogni nuovo iscritto riceve `user`); l'admin è creato dal seeder con `ADMIN_EMAIL`/`ADMIN_PASSWORD` di `be/.env`. Dopo il login si arriva sempre in `/area-personale` (richiede login ed email verificata). Password: minimo 10 caratteri con lettere, numeri e simboli.
+
+## Piano di sviluppo e stato delle attività
+### Fatto
+- Base: header (solo scritta «Napoli in Bike», grande), footer, tema chiaro/scuro, home con logo trasparente e pulsanti Accedi/Registrati, template email con logo e footer, Docker, login/registrazione, area personale vuota, pannello Filament, pagine di errore, test di base.
+
+### Da fare
+- Definire le voci di menu e le pagine di contenuto.
+- Scrivere AF, AT e DB man mano che le funzioni nascono.
+- Attivare il nuovo hosting Netsons e compilare i dati nel promemoria rilasci.
+- Eventuale cambio lingua, cookie banner e pagine legali (non portati da Fantasie D'Artista).
+
+### Questioni aperte
+- Nome «Napoli in Bike» accanto al logo nell'header: tenerlo o toglierlo.

@@ -1,0 +1,7 @@
+.env
+be/.env
+be/vendor/
+be/node_modules/
+be/public/build/
+
+rilascio/

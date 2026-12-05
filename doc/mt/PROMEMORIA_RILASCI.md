@@ -1,0 +1,149 @@
+# Promemoria rilasci - Napoli in Bike
+
+Promemoria operativo per l'assistente: cosa preparare, dove metterlo e cosa verificare a ogni rilascio. Procedura identica a quella di Fantasie D'Artista (hosting Netsons senza SSH). Complementa `MT_NapoliInBike.md` (sezione «Deploy su public_html»). Le lezioni apprese su Fantasie D'Artista sono incorporate nelle regole qui sotto; aggiungere in fondo quelle nuove.
+
+## Indice
+- [Contesto fisso dell'hosting](#contesto-fisso-dellhosting)
+- [Tipi di rilascio](#tipi-di-rilascio)
+- [Cosa produrre](#cosa-produrre)
+- [Costruzione del pacchetto](#costruzione-del-pacchetto)
+- [Modifiche al database senza SSH](#modifiche-al-database-senza-ssh)
+- [Cosa NON sovrascrivere mai](#cosa-non-sovrascrivere-mai)
+- [Procedura per l'utente](#procedura-per-lutente)
+- [Verifiche e rollback](#verifiche-e-rollback)
+- [Da ricordare all'assistente](#da-ricordare-allassistente)
+- [Cronologia dei rilasci](#cronologia-dei-rilasci)
+
+## Contesto fisso dell'hosting
+Valori da compilare all'attivazione del nuovo piano (stesse caratteristiche di quello di Fantasie D'Artista). Finché sono segnaposto, chiedere all'utente il dato reale prima di preparare un pacchetto.
+
+| Elemento | Valore |
+|---|---|
+| Hosting | Netsons "Hosting Web 10" (cPanel), **senza SSH** |
+| Strumenti disponibili all'utente | File Manager (estrazione ZIP), FTP, phpMyAdmin |
+| Sito | `https://www.<dominio>` (da definire) |
+| App | `/home/<utente cPanel>/napoliinbike/` (da definire) |
+| Document root | `/home/<utente cPanel>/public_html/` (sorella dell'app) |
+| Database | `<prefisso cPanel>_nib` (da definire) |
+| PHP | 8.4 (ea-php84) |
+| Pacchetti | `rilascio/nib-v<N>/` in locale, escluso da Git |
+
+Conseguenze dell'assenza di SSH: non si eseguono `artisan`, `composer` o `npm` sul server. **Tutto si prepara in locale** (Docker) e si carica come ZIP.
+
+## Tipi di rilascio
+```mermaid
+flowchart TD
+    A[Modifica da rilasciare] --> B{Cosa cambia?}
+    B -->|Solo codice, viste, traduzioni| C[Tipo 1: ZIP app parziale]
+    B -->|Asset CSS/JS, immagini del tema| D[Tipo 2: ZIP public_html]
+    B -->|Tabelle o colonne| E[Tipo 3: script SQL incrementale + Tipo 1]
+    B -->|Dipendenze composer| F[Tipo 4: ZIP con vendor]
+    B -->|Contenuti dal locale| G[Tipo 5: SQL dati + ZIP immagini]
+```
+
+| Tipo | Quando | Cosa si consegna |
+|---|---|---|
+| 1. Codice | Modifiche a `app/`, `routes/`, `resources/`, `config/`, `lang/` | ZIP con solo le cartelle modificate, senza `vendor` |
+| 2. Asset | Cambia grafica o JS; `public/build` cambia a ogni build | ZIP da estrarre in `public_html` (con nuovo `build/`) |
+| 3. Database | Nuova migrazione | Script `.sql` per phpMyAdmin più il ZIP del codice |
+| 4. Dipendenze | Cambia `composer.lock` | ZIP completo con `vendor` (si sostituisce l'intera cartella) |
+| 5. Contenuti | Dati o immagini da portare dal locale | Dump SQL dei soli record e ZIP con le sole immagini referenziate |
+
+Nel dubbio fra tipi: consegnare il pacchetto completo e dirlo chiaramente. Il **primo rilascio** è sempre completo (app con `vendor`, `public_html`, database pulito, modello `.env`).
+
+## Cosa produrre
+Cartella `rilascio/nib-v<N>/` **creata dall'utente** (contiene `backup/`): il pacchetto va lì dentro, non in una nuova cartella.
+
+| Elemento | Contenuto |
+|---|---|
+| `LEGGIMI.md` | Indice, elenco dei file, procedura passo passo per l'utente, verifiche, rollback. Scritto per chi non ha SSH |
+| `1-database/` | Solo script SQL nuovi, numerati (es. `03-...sql`), con rollback `99-rollback-...-NON-IMPORTARE.sql`; mai il dump completo se il DB è già popolato |
+| `5-zip/` | ZIP pronti: `napoliinbike.zip` (app) e `public_html.zip` (solo se cambiano gli asset) |
+| `6-contenuti/` | ZIP immagini, solo per i rilasci di tipo 5 |
+| `env-produzione.txt` | Modello del `.env` di produzione, con soli segnaposto `INSERIRE_...` |
+
+Gli ZIP si creano con Python `zipfile`, percorsi con `/` **relativi alla cartella di estrazione** (`app/...`, `lang/...`, senza prefisso `napoliinbike/`), **senza cartella radice**. **Permessi**: ogni voce va scritta con `zipfile.ZipInfo` e `external_attr = 0o100644 << 16`; `ZipFile.write()` da Windows assegna `666` e `writestr(nome, dati)` assegna `600`, con 404 o 403 sul server. Dopo la creazione verificare gli attributi e il primo livello di ogni ZIP. Nel container non ci sono `zip` né `unzip`.
+
+Prima di consegnare: dire all'utente dimensione e numero di file di ogni ZIP e quale tipo di rilascio è. Alla fine aggiornare la «Cronologia dei rilasci» in questo file.
+
+## Costruzione del pacchetto
+1. Creare lo staging **dentro il container `app`** estraendo solo i file tracciati: `git archive HEAD be | docker exec -i nib-app-1 sh -c "mkdir /tmp/x; tar xf - -C /tmp/x && mv /tmp/x/be /tmp/stgN"`. **Non usare** `docker cp be` né `tar` da `/var/www/html` (disco Windows lentissimo). Creare in staging `storage/framework/{views,cache/data,sessions,testing}`, `storage/logs` e `bootstrap/cache`. Le modifiche non committate non entrano nello staging: verificare con `git status`.
+2. In staging: `composer install --no-dev --optimize-autoloader` e `npm run build`. Copiare `vendor` con `cp -a`, non con symlink. Compilare gli asset in una copia isolata nel container `node` (`npm ci`, `npm audit`, `npm run build`) senza toccare il volume `node_modules`, poi portarli in staging **prima** di lanciare i test (senza `public/build` i test falliscono con `ViteManifestNotFoundException`).
+3. Escludere: `node_modules`, `tests`, `.env`, `.env.example`, `.phpunit.result.cache`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `boost.json`, `public/hot`, contenuto di `storage/` e `bootstrap/cache/` (restano i placeholder).
+4. `public_html/index.php`: `$basePath = dirname(__DIR__).'/napoliinbike'`, controllo manutenzione e `vendor/autoload.php` e `bootstrap/app.php` da `$basePath`, poi `$app->usePublicPath(__DIR__)`. Il `.htaccess` forza HTTPS e `www` (esclusa `/.well-known/`) e include le regole standard di Laravel. Dal secondo rilascio copiarli dal `public_html.zip` del pacchetto precedente, non da `be/public`.
+5. `composer audit` e `npm audit` prima di costruire.
+6. Test (`php artisan test`) in staging: il pacchetto si crea solo a test verdi. Nello staging il `.env` copiato da `.env.example` va completato con `php artisan key:generate`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` fittizi e `APP_LOCALE=it`, `APP_FALLBACK_LOCALE=it`; poi va eliminato.
+7. Smoke test con `php -S 127.0.0.1:8099 -t public` in staging, con variabili d'ambiente esplicite verso un DB temporaneo (mai il DB locale) e prova delle rotte pubbliche (home, `/accedi`, `/registrati`, `/password-dimenticata`, `/admin/login`, una URL inesistente per la 404). Terminare solo il PID avviato: **non cercare né uccidere i processi `php -S` per nome**, perché `artisan serve` del container `app` li usa. Poi eliminare server, DB e cartelle temporanee.
+8. Il confronto del CSS con la produzione si fa con il `manifest.json` di produzione: nel nuovo CSS non deve mancare nessuna regola presente in quello online.
+9. Script lunghi nel container: passarli via stdin (`@'...'@ | docker exec -i app sh`) per evitare l'espansione di `$variabili` e i CRLF.
+
+## Modifiche al database senza SSH
+Non si può eseguire `php artisan migrate` sul server. Per ogni nuova migrazione:
+1. Ricavare l'SQL con `php artisan migrate --pretend` su un DB temporaneo allineato alla produzione (container `mariadb:10.11` usa e getta, `docker run`; schema con `mariadb-dump --no-data`).
+2. Aggiungere in coda l'`INSERT INTO migrations (migration, batch)` con il nome esatto della migrazione e il batch successivo, in forma ripetibile: `INSERT ... SELECT 'nome', (SELECT COALESCE(MAX(batch), 0) + 1 FROM migrations) FROM DUAL WHERE NOT EXISTS (...)`.
+3. Numerare gli script (`03-...sql`) e indicare nel `LEGGIMI.md` **in che ordine** importarli rispetto al codice.
+4. Provare ogni script due volte su un DB temporaneo e provare il rollback (schema identico). Poi `docker rm -f -v` del container.
+5. Mai `migrate:fresh`, `DROP` o `TRUNCATE` su dati di produzione.
+6. Se il rilascio precedente era parziale, confrontare sempre le righe `migrations` del dump con i file di migrazione.
+
+I seeder non aggiornano righe esistenti: ruoli, permessi e testi (es. pagine legali) vanno consegnati anche come SQL.
+
+## Cosa NON sovrascrivere mai
+| Percorso sul server | Motivo |
+|---|---|
+| `napoliinbike/.env` | Contiene password e `APP_KEY` (0600). Se cambiano le variabili, dare all'utente **solo le righe da aggiungere**, senza valori segreti |
+| `napoliinbike/storage/` | Log, sessioni, cache e file privati |
+| `public_html/storage/` | Immagini caricate dagli utenti |
+| DB di produzione | Solo script incrementali |
+| `public_html/.well-known/`, `cgi-bin/` | Certificati SSL e hosting |
+| `public_html/robots.txt` | Non deve esistere come file: `/robots.txt` è generato dalla rotta (indica la sitemap). Se sul server c'è un file statico, va rimosso nel primo rilascio con la sitemap |
+
+Gli ZIP del codice non devono contenere nessuno di questi percorsi.
+
+## Procedura per l'utente
+Scrivila sempre nel `LEGGIMI.md` del pacchetto, in questo ordine:
+1. **Backup**: esportare il DB da phpMyAdmin (*Esporta*) e scaricare via FTP `napoliinbike/.env`. Per rilasci con `vendor` o molte modifiche, comprimere la cartella dell'app dal File Manager.
+2. (Se tipo 3) Importare lo script SQL.
+3. Caricare lo ZIP in `napoliinbike/` (o `public_html/`), **Estrai** con il File Manager, confermare la sovrascrittura, eliminare lo ZIP.
+4. Per cartelle sostituite per intero (`vendor`, `public_html/build`): eliminare prima la vecchia.
+5. **Svuotare `napoliinbike/storage/framework/views`** (viste compilate) dopo ogni caricamento con modifiche a codice o viste.
+6. Aggiungere al `.env` le eventuali nuove variabili.
+7. Verifiche (sotto).
+
+Nel File Manager attivare *Mostra file nascosti* per vedere `.htaccess` e `.env`.
+
+## Verifiche e rollback
+Verifiche minime dopo ogni rilascio:
+- Home, `/accedi`, `/registrati`, `/admin` (accesso con l'admin).
+- Una URL inesistente mostra la pagina 404 del sito.
+- Immagini e grafica visibili (se manca la grafica: permessi dei file in `build/`, devono essere `644`).
+- «Password dimenticata»: l'email arriva (SMTP).
+- La funzione modificata in questo rilascio.
+
+In caso di errore 500: `napoliinbike/storage/logs/laravel.log` (chiedere solo le ultime righe, mai le password), poi `APP_KEY`, estensione `intl`, permessi (755 per `storage`, `bootstrap/cache`, `public_html/storage`). Se l'errore è «Route [...] not defined» dopo un rilascio con nuove rotte: eliminare `bootstrap/cache/routes-v7.php`, `config.php`, `events.php` se presenti; altrimenti è l'OPcache di Netsons: azzerarlo con un file temporaneo `public_html/opreset.php` (`<?php opcache_reset();`) aperto dal browser e **poi eliminato**. Aggiungere questo passo al `LEGGIMI` quando il rilascio aggiunge rotte.
+
+Rollback: ricaricare il backup (codice dal backup, DB reimportato dal file esportato). Gli script SQL non hanno rollback automatico: preparare sempre lo script inverso.
+
+## Da ricordare all'assistente
+- **Cartella del rilascio**: il pacchetto va in `rilascio/nib-v<N>/` creata dall'utente, quella che contiene `backup/`; non creare cartelle di rilascio proprie. Il backup contiene la versione **precedente**. Poi è l'utente a dire se usarlo per generare il nuovo pacchetto.
+- **Allineamento produzione/locale prima di ogni rilascio**: chiedere il backup aggiornato (`napoliinbike.zip`, `public_html.zip`, dump `.sql`) in `rilascio/nib-v<N>/backup/` e confrontarlo con il repository **prima** di scrivere script e ZIP: codice e `public_html` contro il commit dell'ultimo rilascio (hash dei file con righe finali normalizzate; `vendor/composer/installed.json` contro `composer.lock`); schema DB contro locale; `migrations` contro i file; ruoli e permessi contro i seeder; immagini referenziate dal DB contro `public_html/storage`. Il dump si importa in un DB temporaneo, **mai** nel DB locale, e si elimina a fine lavoro. Ogni scostamento va segnalato prima di procedere. Non leggere né riportare `.env` o dati personali.
+- **Delta**: modifiche successive a un rilascio già in produzione vanno in `rilascio/nib-v<N>/delta/` (stessa cartella del rilascio), con ZIP dei soli file modificati, eventuali SQL con rollback e `LEGGIMI.md`; non si modificano i file già consegnati. Nome dello ZIP = cartella di destinazione: `napoliinbike-delta<k>.zip` per `~/napoliinbike/`, `public_html-delta<k>.zip` per `~/public_html/`; mai uno ZIP misto.
+- **Build CSS/JS**: prima di creare uno ZIP con `build/` eseguire sempre `npm run build` dal sorgente attuale e confrontare i selettori CSS con quelli in produzione; verificare che `manifest.json` punti al CSS incluso.
+- **Segreti**: non scrivere mai password o chiavi in chat o in file versionati; `env-produzione.txt` resta con soli segnaposto. Se l'utente incolla un file con segreti, non ripeterli.
+- **Pulizia Docker a rilascio completato**: quando l'utente comunica che il rilascio è in produzione, eliminare ciò che ho creato per il rilascio (container temporanei, volumi anonimi o nominati creati da me, reti collegate a mano, cartelle temporanee nei container), dopo aver verificato che non appartengano ai servizi del progetto (`db`, ecc.), e poi elencare cosa è stato rimosso.
+- Controllare sempre le variabili `env()` nuove in `config/` rispetto al pacchetto precedente e segnalare i valori predefiniti cambiati.
+- Il registro delle richieste (SR) include anche i messaggi di servizio dell'utente.
+- `rilascio/` è escluso da Git: segnalare di non committarlo. Commit e push li fa l'utente.
+- `composer audit` e aggiornamento delle dipendenze vanno proposti periodicamente.
+- Pagine legali: quando verranno aggiunte, i testi nei documenti, nei seeder e nel sito devono restare identici e consegnati anche come SQL di aggiornamento.
+
+## Cronologia dei rilasci
+| Versione | Data | Tipo | Note |
+|---|---|---|---|
+| (nessun rilascio) | | | Il primo sarà un pacchetto completo |
+
+- Migrazioni da consegnare anche come SQL: `2026_12_05_180000_create_news_feeds_table` e `2026_12_05_190000_add_login_required_and_calendar_pages` (colonna `pages.login_required`, pagina Gare, route di Eventi). Non ricreare `public_html/robots.txt` (è dinamico).
+
+- Migrazione da consegnare anche come SQL: `2026_12_05_200000_create_ride_photos_table` (foto dei giri). Verificare i limiti di upload PHP (>= 5 MB, estensione GD con WebP) e che `public_html/storage` sia scrivibile.
+
+- Migrazione da consegnare anche come SQL: `2026_12_05_210000_add_profile_fields_to_users_table` (campi profilo in `users`).

@@ -1,0 +1,1 @@
+<x-errore-pagina :titolo="__('Troppe richieste')" :testo="__('Hai fatto troppe richieste in poco tempo. Attendi qualche istante e riprova.')" :descrizione="__('Troppe richieste: attendi qualche istante e riprova.')" />

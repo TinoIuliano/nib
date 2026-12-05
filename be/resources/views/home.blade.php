@@ -1,0 +1,23 @@
+<x-layouts.app>
+    <section class="home-hero">
+        <div data-tour="home-box" class="form-panel home-access @auth home-access-grid @endauth">
+            @auth
+                <p class="home-access-legend">{{ __('Ciao') }}, <strong class="font-semibold">{{ auth()->user()->name }}</strong>!</p>
+                <a href="{{ route('account.home') }}" class="button-primary w-full"><x-icona nome="persona" />{{ __('Area Personale') }}</a>
+                <a href="{{ route('rides.history') }}" class="button-primary w-full"><x-icona nome="calendario" />{{ __('Storico Giri') }}</a>
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ url('/admin') }}" class="button-primary w-full"><x-icona nome="impostazioni" />{{ __('Pannello Admin') }}</a>
+                @endif
+            @else
+                <a href="{{ route('login') }}" class="button-primary w-full"><x-icona nome="accedi" />{{ __('Accedi') }}</a>
+                <a href="{{ route('register') }}" class="button-primary button-success w-full"><x-icona nome="registrati" />{{ __('Registrati') }}</a>
+            @endauth
+        </div>
+    </section>
+
+    @auth
+        <livewire:rides.ride-list />
+    @endauth
+
+    <x-news-ciclismo />
+</x-layouts.app>

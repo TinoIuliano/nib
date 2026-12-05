@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Difficulty;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'starts_at', 'ends_at', 'difficulty', 'description', 'meeting_lat', 'meeting_lng'])]
+class Ride extends Model
+{
+    protected static function booted(): void
+    {
+        // Le righe spariscono in cascata dal database: i file vanno eliminati prima
+        static::deleting(fn (self $ride) => $ride->photos->each->delete());
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'difficulty' => Difficulty::class,
+            'meeting_lat' => 'float',
+            'meeting_lng' => 'float',
+        ];
+    }
+
+    public function organizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function participants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps()->orderByPivot('created_at');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(RideComment::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(RidePhoto::class)->oldest();
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->ends_at->isPast();
+    }
+
+    public function mapUrl(): string
+    {
+        return sprintf('https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=16/%1$s/%2$s', $this->meeting_lat, $this->meeting_lng);
+    }
+}

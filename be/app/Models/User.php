@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\UserRole;
+use App\Notifications\UserApproved;
+use App\Services\ImageProcessor;
+use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Traits\HasRoles;
+
+#[Fillable(['name', 'email', 'password', 'first_name', 'last_name', 'avatar_path', 'age', 'weight', 'strava_url', 'phone'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable;
+
+    protected static function booted(): void
+    {
+        // Le righe collegate spariscono in cascata dal database: i file vanno eliminati prima
+        static::deleting(function (self $user) {
+            RidePhoto::where('user_id', $user->id)->get()->each->delete();
+
+            if ($user->avatar_path) {
+                app(ImageProcessor::class)->delete($user->avatar_path);
+            }
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'password' => 'hashed',
+            'age' => 'integer',
+            'weight' => 'float',
+        ];
+    }
+
+    public function avatarUrl(?int $width = null): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return $width ? ImageProcessor::variantUrl($this->avatar_path, $width) : Storage::disk('public')->url($this->avatar_path);
+    }
+
+    public function organizedRides(): HasMany
+    {
+        return $this->hasMany(Ride::class);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->approved_at !== null;
+    }
+
+    public function approve(): void
+    {
+        if ($this->isApproved()) {
+            return;
+        }
+
+        $this->forceFill(['approved_at' => now()])->save();
+        $this->notify(new UserApproved);
+    }
+
+    public function revokeApproval(): void
+    {
+        $this->forceFill(['approved_at' => null])->save();
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(UserRole::Admin->value);
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->hasRole(UserRole::Moderatore->value);
+    }
+
+    // Autore entro 5 minuti e senza risposte; admin e moderatori sempre
+    public function canManageComment(RideComment $comment): bool
+    {
+        if ($this->isAdmin() || $this->isModerator()) {
+            return true;
+        }
+
+        return $comment->user_id === $this->id && ! $comment->isFrozen();
+    }
+
+    // Foto: organizzatore, partecipanti, moderatori e admin le aggiungono (anche a giro concluso)
+    public function canAddRidePhotos(Ride $ride): bool
+    {
+        if (! $this->isApproved() || ! $this->hasVerifiedEmail()) {
+            return false;
+        }
+
+        return $this->isAdmin() || $this->isModerator() || $ride->user_id === $this->id || $ride->participants()->whereKey($this->id)->exists();
+    }
+
+    public function canManagePhoto(RidePhoto $photo): bool
+    {
+        return $this->isAdmin() || $this->isModerator() || $photo->user_id === $this->id;
+    }
+
+    // Organizzatore, moderatore e admin modificano un giro (e i suoi partecipanti); dopo la conclusione solo l'admin
+    public function canEditRide(Ride $ride): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return ! $ride->isFinished() && ($ride->user_id === $this->id || $this->isModerator());
+    }
+
+    // Eliminano un giro l'organizzatore e l'admin (non il moderatore); dopo la conclusione solo l'admin
+    public function canDeleteRide(Ride $ride): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return ! $ride->isFinished() && $ride->user_id === $this->id;
+    }
+}

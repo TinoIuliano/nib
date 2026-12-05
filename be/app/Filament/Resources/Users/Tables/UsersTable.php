@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Filament\Resources\Users\Tables;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
+
+class UsersTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('name')->label('Nome')->searchable(['name', 'first_name', 'last_name'])->sortable(),
+                TextColumn::make('email')->label('Email')->searchable()->sortable(),
+                TextColumn::make('phone')->label('Telefono')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('age')->label('Età')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('weight')->label('Peso (kg)')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('roles.name')->label('Ruolo')->badge()
+                    ->formatStateUsing(fn (?string $state) => UserRole::tryFrom((string) $state)?->label() ?? $state),
+                IconColumn::make('approved_at')
+                    ->label('Approvato')
+                    ->boolean()
+                    ->state(fn (User $record) => $record->isApproved()),
+                IconColumn::make('email_verified_at')
+                    ->label('Email verificata')
+                    ->boolean()
+                    ->state(fn (User $record) => $record->hasVerifiedEmail()),
+                TextColumn::make('created_at')->label('Registrato il')->dateTime('d/m/Y H:i')->sortable(),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                TernaryFilter::make('approved_at')
+                    ->label('Stato')
+                    ->nullable()
+                    ->placeholder('Tutti')
+                    ->trueLabel('Approvati')
+                    ->falseLabel('In attesa di approvazione')
+                    ->default(false),
+            ])
+            ->recordActions([
+                Action::make('approva')
+                    ->label('Approva')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->visible(fn (User $record) => ! $record->isApproved())
+                    ->requiresConfirmation()
+                    ->action(function (User $record) {
+                        $record->approve();
+                        Notification::make()->title('Utente approvato')->success()->send();
+                    }),
+                Action::make('revoca')
+                    ->label('Revoca')
+                    ->icon('heroicon-o-no-symbol')
+                    ->color('warning')
+                    ->visible(fn (User $record) => $record->isApproved() && ! $record->hasRole('admin'))
+                    ->requiresConfirmation()
+                    ->action(function (User $record) {
+                        $record->revokeApproval();
+                        Notification::make()->title('Approvazione revocata')->warning()->send();
+                    }),
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make()
+                    ->visible(fn (User $record) => $record->id !== auth()->id() && ! $record->hasRole('admin')),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('approva')
+                        ->label('Approva selezionati')
+                        ->icon('heroicon-o-check-circle')
+                        ->requiresConfirmation()
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records) {
+                            $records->each->approve();
+                            Notification::make()->title('Utenti approvati')->success()->send();
+                        }),
+                ]),
+            ]);
+    }
+}
