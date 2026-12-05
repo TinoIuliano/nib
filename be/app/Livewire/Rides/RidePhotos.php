@@ -14,7 +14,7 @@ class RidePhotos extends Component
 {
     use WithFileUploads;
 
-    public const MAX_PER_RIDE = 30;
+    public const MAX_PER_RIDE = 5;
 
     public Ride $ride;
 
