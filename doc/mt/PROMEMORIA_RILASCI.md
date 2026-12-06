@@ -62,6 +62,8 @@ Cartella `rilascio/nib-v<N>/` **creata dall'utente** (contiene `backup/`): il pa
 | `6-contenuti/` | ZIP immagini, solo per i rilasci di tipo 5 |
 | `env-produzione.txt` | Modello del `.env` di produzione, con soli segnaposto `INSERIRE_...` |
 
+Nel pacchetto si consegnano **solo gli ZIP** (più `LEGGIMI.md`, SQL ed `env-produzione.txt`): niente cartelle decompresse come `app/` o `public_html/`, che duplicano gli ZIP.
+
 Gli ZIP si creano con Python `zipfile`, percorsi con `/` **relativi alla cartella di estrazione** (`app/...`, `lang/...`, senza prefisso `napoliinbike/`), **senza cartella radice**. **Permessi**: ogni voce va scritta con `zipfile.ZipInfo` e `external_attr = 0o100644 << 16`; `ZipFile.write()` da Windows assegna `666` e `writestr(nome, dati)` assegna `600`, con 404 o 403 sul server. Dopo la creazione verificare gli attributi e il primo livello di ogni ZIP. Nel container non ci sono `zip` né `unzip`.
 
 Prima di consegnare: dire all'utente dimensione e numero di file di ogni ZIP e quale tipo di rilascio è. Alla fine aggiornare la «Cronologia dei rilasci» in questo file.
@@ -118,6 +120,7 @@ Verifiche minime dopo ogni rilascio:
 - Una URL inesistente mostra la pagina 404 del sito.
 - Immagini e grafica visibili (se manca la grafica: permessi dei file in `build/`, devono essere `644`).
 - «Password dimenticata»: l'email arriva (SMTP).
+- HTTPS: `http://` reindirizza a `https://`, la risposta contiene `Strict-Transport-Security` e il cookie di sessione è `Secure` e `HttpOnly` (`.env` con `SESSION_SECURE_COOKIE=true`).
 - La funzione modificata in questo rilascio.
 
 In caso di errore 500: `napoliinbike/storage/logs/laravel.log` (chiedere solo le ultime righe, mai le password), poi `APP_KEY`, estensione `intl`, permessi (755 per `storage`, `bootstrap/cache`, `public_html/storage`). Se l'errore è «Route [...] not defined» dopo un rilascio con nuove rotte: eliminare `bootstrap/cache/routes-v7.php`, `config.php`, `events.php` se presenti; altrimenti è l'OPcache di Netsons: azzerarlo con un file temporaneo `public_html/opreset.php` (`<?php opcache_reset();`) aperto dal browser e **poi eliminato**. Aggiungere questo passo al `LEGGIMI` quando il rilascio aggiunge rotte.
@@ -140,7 +143,7 @@ Rollback: ricaricare il backup (codice dal backup, DB reimportato dal file espor
 ## Cronologia dei rilasci
 | Versione | Data | Tipo | Note |
 |---|---|---|---|
-| (nessun rilascio) | | | Il primo sarà un pacchetto completo |
+| v1 | 2026-12-05 | Completo (prima installazione) | Pacchetto in `rilascio/nib-v1/`: SQL unico (schema + contenuti + admin), app, public_html, env modello. Senza backup di produzione. Dominio `www.napoliinbike.it` dedotto dall'email: da confermare |
 
 - Migrazioni da consegnare anche come SQL: `2026_12_05_180000_create_news_feeds_table` e `2026_12_05_190000_add_login_required_and_calendar_pages` (colonna `pages.login_required`, pagina Gare, route di Eventi). Non ricreare `public_html/robots.txt` (è dinamico).
 
