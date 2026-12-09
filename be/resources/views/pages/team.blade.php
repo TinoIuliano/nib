@@ -15,7 +15,7 @@
     @else
         <ul class="team-grid" role="list">
             @foreach ($members as $member)
-                <x-membro-card :member="$member" :ruolo="$member->hasRole('presidente') ? __('Presidente') : ($member->hasRole('consigliere') ? __('Consigliere') : null)" />
+                <x-membro-card :member="$member" :full="auth()->check()" :strava="true" :ruolo="auth()->check() ? ($member->hasRole('presidente') ? __('Presidente') : ($member->hasRole('consigliere') ? __('Consigliere') : null)) : null" />
             @endforeach
         </ul>
     @endif

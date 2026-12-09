@@ -87,6 +87,22 @@ class PagesTest extends TestCase
             ->assertDontSee('Aaron Nonattivo');
     }
 
+    public function test_squadra_pubblica_mostra_agli_ospiti_solo_foto_nome_e_strava(): void
+    {
+        Page::where('slug', 'squadra')->update(['is_visible' => true, 'login_required' => false]);
+        User::factory()->create(['first_name' => 'Zeno', 'last_name' => 'Rossi', 'email' => 'zeno@example.test', 'birth_date' => now()->subYears(40)->subDay(), 'weight' => 70.5, 'phone' => '333 1234567', 'strava_url' => 'https://www.strava.com/athletes/1', 'approved_at' => now(), 'email_verified_at' => now()]);
+        User::factory()->create(['first_name' => 'Anna', 'last_name' => 'Verdi', 'email' => 'anna@example.test', 'approved_at' => now(), 'email_verified_at' => now()]);
+
+        $this->get(route('pages.show', 'squadra'))
+            ->assertOk()
+            ->assertSeeInOrder(['Anna Verdi', 'Zeno Rossi'])
+            ->assertSee('https://www.strava.com/athletes/1', false)
+            ->assertDontSee('zeno@example.test')
+            ->assertDontSee('333 1234567')
+            ->assertDontSee('70,5 kg')
+            ->assertDontSee('40 anni');
+    }
+
     public function test_societa_mostra_presidente_sopra_e_consiglieri_sotto(): void
     {
         Role::findOrCreate('presidente');

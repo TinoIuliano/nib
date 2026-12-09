@@ -1,7 +1,8 @@
-@props(['member', 'full' => true, 'ruolo' => null])
+@props(['member', 'full' => true, 'ruolo' => null, 'strava' => null])
 
 @php
     $fullName = $member->displayName();
+    $mostraStrava = $strava ?? $full;
 @endphp
 <li {{ $attributes->class(['team-card']) }}>
     @if ($member->avatar_path)
@@ -28,13 +29,13 @@
                 <div><dt>{{ __('Peso') }}</dt><dd>{{ str_replace('.', ',', rtrim(rtrim(number_format($member->weight, 1, '.', ''), '0'), '.')) }} kg</dd></div>
             @endif
         </dl>
-        @if ($member->strava_url)
-            <a href="{{ $member->strava_url }}" target="_blank" rel="noopener noreferrer" class="strava-link">
-                <x-social-icon network="strava" class="h-5 w-5" />
-                <span>{{ __('Profilo Strava') }}</span>
-                <svg class="strava-link-freccia" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-                <span class="sr-only">{{ __('(si apre in una nuova scheda)') }}</span>
-            </a>
-        @endif
+    @endif
+    @if ($mostraStrava && $member->strava_url)
+        <a href="{{ $member->strava_url }}" target="_blank" rel="noopener noreferrer" class="strava-link">
+            <x-social-icon network="strava" class="h-5 w-5" />
+            <span>{{ __('Profilo Strava') }}</span>
+            <svg class="strava-link-freccia" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            <span class="sr-only">{{ __('(si apre in una nuova scheda)') }}</span>
+        </a>
     @endif
 </li>
