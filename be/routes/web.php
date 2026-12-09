@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDocumentPrintController;
 use App\Http\Controllers\SeoController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -23,6 +24,11 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 // Calendari pubblici, visibili anche senza login
 Route::view('/eventi', 'calendar.events')->name('events.index');
 Route::view('/gare', 'calendar.races')->name('races.index');
+
+Route::get('/admin/documenti/{slug}/stampa', AdminDocumentPrintController::class)
+    ->middleware(['auth', 'role:admin'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('admin.documenti.stampa');
 
 Route::get('/pagine/{slug}', function (string $slug) {
     $page = Page::where('is_visible', true)->where('slug', $slug)->firstOrFail();
@@ -97,9 +103,23 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 });
 
+// Disiscrizione dalle comunicazioni promozionali: link firmato presente in ogni mail
+Route::get('/comunicazioni/disiscrizione/{user}', function (int $user) {
+    $member = User::find($user);
+
+    if ($member?->marketing_consent_at !== null) {
+        $member->forceFill(['marketing_consent_at' => null])->save();
+        \App\Support\ConsentLogger::record('marketing', false, $member, 'link di disiscrizione');
+    }
+
+    return redirect('/')->with('status', __('Hai annullato l\'iscrizione alle comunicazioni promozionali.'));
+})->middleware(['signed', 'throttle:10,1'])->name('marketing.unsubscribe');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/area-personale', 'account.home')->name('account.home');
     Route::get('/area-personale/profilo', Profile::class)->name('profile.edit');
+    Route::get('/area-personale/scarica-dati', \App\Http\Controllers\MemberDataExportController::class)
+        ->middleware('throttle:3,10')->name('account.data-export');
     Route::view('/storico-giri', 'rides.history')->name('rides.history');
     Route::get('/area-personale/nuovo-giro', CreateRide::class)->name('rides.create');
     Route::get('/giri/{ride}/modifica', CreateRide::class)->name('rides.edit');

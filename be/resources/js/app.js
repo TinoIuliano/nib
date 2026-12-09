@@ -32,9 +32,12 @@ if (header && menuButton && navigation) {
         hintSeen = sessionStorage.getItem(hintKey) === '1';
     } catch {}
     if (!hintSeen) {
+        const logo = document.querySelector('.home-logo');
         menuButton.classList.add('is-hint');
+        logo?.classList.add('is-hint');
         menuButton.addEventListener('click', () => {
             menuButton.classList.remove('is-hint');
+            logo?.classList.remove('is-hint');
             try {
                 sessionStorage.setItem(hintKey, '1');
             } catch {}

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Account\Profile;
 use App\Livewire\Auth\Register;
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -56,7 +57,7 @@ class AuthTest extends TestCase
             $this->assertStringContainsString('/pagine/'.$slug, $html);
             $this->get('/pagine/'.$slug)->assertOk();
         }
-        $this->assertNotContains('privacy', array_column(array_column(\App\Models\Page::menuItems(), 'params'), 0));
+        $this->assertNotContains('privacy', array_column(array_column(Page::menuItems(), 'params'), 0));
     }
 
     public function test_pagine_pubbliche_rispondono(): void
@@ -73,7 +74,9 @@ class AuthTest extends TestCase
         Livewire::actingAs($user)->test(Profile::class)
             ->set('first_name', 'Mario')
             ->set('last_name', 'Rossi')
-            ->set('age', '42')
+            ->set('birth_day', (string) now()->subYears(42)->subDay()->day)
+            ->set('birth_month', (string) now()->subYears(42)->subDay()->month)
+            ->set('birth_year', (string) now()->subYears(42)->subDay()->year)
             ->set('weight', '72,5')
             ->set('strava_url', 'https://www.strava.com/athletes/123')
             ->set('phone', '+39 333 1234567')
@@ -94,12 +97,14 @@ class AuthTest extends TestCase
     {
         Livewire::actingAs(User::factory()->create())->test(Profile::class)
             ->set('first_name', 'www.sito.it')
-            ->set('age', '5')
+            ->set('birth_day', '31')
+            ->set('birth_month', '2')
+            ->set('birth_year', (string) now()->subYears(30)->year)
             ->set('weight', '700')
             ->set('strava_url', 'https://example.com/me')
             ->set('phone', 'abc')
             ->call('save')
-            ->assertHasErrors(['first_name', 'age', 'weight', 'strava_url', 'phone']);
+            ->assertHasErrors(['first_name', 'birth_date', 'weight', 'strava_url', 'phone']);
     }
 
     public function test_foto_profilo_e_sostituita_e_rimossa(): void
@@ -124,4 +129,5 @@ class AuthTest extends TestCase
     {
         $this->get(route('profile.edit'))->assertRedirect();
         $this->actingAs(User::factory()->create())->get(route('account.home'))->assertSee('Modifica profilo');
-    }}
+    }
+}

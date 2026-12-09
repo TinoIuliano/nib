@@ -72,7 +72,7 @@ class PagesTest extends TestCase
     public function test_squadra_elenca_i_profili_attivi_in_ordine_alfabetico(): void
     {
         $viewer = User::factory()->create();
-        User::factory()->create(['first_name' => 'Zeno', 'last_name' => 'Rossi', 'age' => 40, 'weight' => 70.5, 'phone' => '333 1234567', 'strava_url' => 'https://www.strava.com/athletes/1', 'approved_at' => now(), 'email_verified_at' => now()]);
+        User::factory()->create(['first_name' => 'Zeno', 'last_name' => 'Rossi', 'birth_date' => now()->subYears(40)->subDay(), 'weight' => 70.5, 'phone' => '333 1234567', 'strava_url' => 'https://www.strava.com/athletes/1', 'approved_at' => now(), 'email_verified_at' => now()]);
         User::factory()->create(['first_name' => 'Anna', 'last_name' => 'Verdi', 'approved_at' => now(), 'email_verified_at' => now()]);
         User::factory()->create(['first_name' => 'Aaron', 'last_name' => 'Nonattivo', 'approved_at' => null, 'email_verified_at' => now()]);
 

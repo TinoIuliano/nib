@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Models\Concerns\RecordsAdminActions;
 use App\Notifications\UserApproved;
 use App\Services\ImageProcessor;
 use Database\Factories\UserFactory;
@@ -12,6 +13,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,17 +21,40 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'first_name', 'last_name', 'avatar_path', 'age', 'weight', 'strava_url', 'phone'])]
+#[Fillable(['name', 'email', 'password', 'first_name', 'last_name', 'avatar_path', 'birth_date', 'weight', 'strava_url', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, Notifiable, RecordsAdminActions;
+
+    public function auditLabel(): string
+    {
+        return $this->name;
+    }
+
+    protected function auditAction(string $event, array $changed): string
+    {
+        if ($event === 'updated' && $changed === ['approved_at']) {
+            return $this->approved_at ? 'user.approved' : 'user.approval_revoked';
+        }
+
+        return 'user.'.$event;
+    }
+
+    // Le modifiche che l'admin fa al proprio profilo dal sito non sono azioni amministrative
+    protected function shouldAudit(): bool
+    {
+        $actor = auth()->user();
+
+        return $actor?->isAdmin() && $actor->id !== $this->id;
+    }
 
     protected static function booted(): void
     {
         // Le righe collegate spariscono in cascata dal database: i file vanno eliminati prima
         static::deleting(function (self $user) {
+            \App\Support\ConsentLogger::scheduleRetention($user);
             RidePhoto::where('user_id', $user->id)->get()->each->delete();
 
             if ($user->avatar_path) {
@@ -43,11 +68,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'marketing_consent_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'password' => 'hashed',
-            'age' => 'integer',
+            'birth_date' => 'date',
             'weight' => 'float',
         ];
+    }
+
+    // Età calcolata dalla data di nascita (non è memorizzata)
+    protected function age(): Attribute
+    {
+        return Attribute::get(fn (): ?int => $this->birth_date?->age);
     }
 
     public function avatarUrl(?int $width = null): ?string

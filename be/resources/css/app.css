@@ -319,9 +319,29 @@
         }
     }
 
+    /* Stessa pulsazione sul logo centrale, sincronizzata con quella del menu */
+    .home-logo.is-hint {
+        animation: logo-hint 2.4s ease-in-out infinite;
+    }
+
+    @keyframes logo-hint {
+        0%, 100% {
+            filter: drop-shadow(0 0 0 transparent);
+            transform: scale(1);
+        }
+        50% {
+            filter: drop-shadow(0 0 10px color-mix(in srgb, var(--primary) 55%, transparent));
+            transform: scale(1.03);
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .menu-control.is-hint {
+        .menu-control.is-hint,
+        .home-logo.is-hint {
             animation: none;
+        }
+
+        .menu-control.is-hint {
             border-color: var(--primary);
         }
     }
@@ -1173,4 +1193,22 @@
         .org-councillors::before { content: ''; position: absolute; top: -1rem; left: 8rem; right: 8rem; height: 2px; background: var(--border); }
         .org-councillors .team-card::before { content: ''; position: absolute; top: -1rem; left: 50%; width: 2px; height: 1rem; background: var(--border); }
     }
+}
+
+/* Avviso del sito (admin: Avvisi e dati) */
+.special-notice { display: flex; gap: .75rem; align-items: flex-start; padding: .85rem 1rem; border-radius: .75rem; border: 1px solid; line-height: 1.5; }
+.special-notice-icon { flex: none; width: 1.4rem; height: 1.4rem; margin-top: .1rem; }
+.special-notice-info { background: #e8f0ff; border-color: #9db8f2; color: #12337a; }
+.special-notice-warning { background: #fff6dc; border-color: #e6c25a; color: #6b4a00; }
+.special-notice-urgent { background: #fde8e8; border-color: #e58a8a; color: #7a1212; }
+:root.dark .special-notice-info { background: #14233f; border-color: #35538f; color: #cfe0ff; }
+:root.dark .special-notice-warning { background: #3a2f0f; border-color: #8a6d1c; color: #ffe9a8; }
+:root.dark .special-notice-urgent { background: #3f1717; border-color: #8f3a3a; color: #ffd0d0; }
+.special-notice.is-blink { animation: notice-blink 2.4s ease-in-out infinite; }
+@keyframes notice-blink {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 25%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .special-notice.is-blink { animation: none; }
 }

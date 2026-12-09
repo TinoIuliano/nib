@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsAdminActions;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['title', 'slug', 'route_name', 'content', 'position', 'is_visible', 'login_required'])]
 class Page extends Model
 {
+    use RecordsAdminActions;
+
+    public function auditLabel(): string
+    {
+        return $this->title;
+    }
+
     // Pagine legali: compaiono nel menù «i» e nel footer, non nel menù principale.
     public const LEGAL_SLUGS = ['privacy', 'cookie-policy', 'termini-e-condizioni'];
 

@@ -1,0 +1,94 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* Adattamenti per l'uso da smartphone: nessuna regola cambia la grafica su schermi larghi. */
+
+/* Barra superiore: il link «Torna al sito» diventa una freccia, con area di tocco adeguata */
+.admin-back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-inline-end: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Avatar tondo, ritagliato al centro e con un bordo che lo stacca dallo sfondo */
+.fi-avatar {
+    object-fit: cover;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0 0 3px rgb(0 0 0 / 0.15);
+}
+
+@media (max-width: 639.98px) {
+    .admin-back-link {
+        min-width: 2.75rem;
+        justify-content: center;
+        margin-inline-end: 0.25rem;
+        font-size: 1.25rem;
+    }
+
+    .admin-back-link-text {
+        display: none;
+    }
+
+    /* Pulsanti fuori dalle tabelle: a tutta larghezza, impilati e grandi */
+    .fi-main .fi-ac:not(.fi-ta-ctn *, .fi-width-full),
+    .fi-modal-window .fi-ac:not(.fi-width-full) {
+        flex-direction: column !important;
+        align-items: stretch;
+    }
+
+    .fi-main .fi-ac:not(.fi-ta-ctn *) > .fi-btn,
+    .fi-modal-window .fi-ac > .fi-btn,
+    .fi-main .fi-ac:not(.fi-ta-ctn *) > .fi-dropdown,
+    .fi-main .fi-ac:not(.fi-ta-ctn *) > .fi-dropdown .fi-dropdown-trigger,
+    .fi-main .fi-ac:not(.fi-ta-ctn *) > .fi-dropdown .fi-dropdown-trigger > .fi-btn {
+        width: 100%;
+    }
+
+    .fi-main .fi-ac:not(.fi-ta-ctn *) .fi-btn,
+    .fi-modal-window .fi-ac .fi-btn {
+        min-height: 2.875rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    .fi-header-actions-ctn {
+        width: 100%;
+    }
+
+    /* Pannello dei filtri e menù a tendina mai più larghi dello schermo */
+    .fi-dropdown-panel {
+        max-width: calc(100vw - 1rem);
+    }
+
+    /* Finestre modali: quasi a tutto schermo, contenuto scorrevole */
+    .fi-modal-window {
+        max-height: calc(100dvh - 1rem);
+    }
+}
+
+/* Dispositivi touch: aree di tocco di almeno 44px per icone, voci di menù e caselle */
+@media (pointer: coarse) {
+    .fi-icon-btn {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .fi-dropdown-list-item {
+        min-height: 2.75rem;
+    }
+
+    .fi-checkbox-input,
+    .fi-radio-input {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    .fi-ta-actions .fi-btn {
+        min-height: 2.5rem;
+    }
+}

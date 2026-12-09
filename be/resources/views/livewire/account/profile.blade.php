@@ -11,7 +11,9 @@
 
         <form wire:submit="save" class="space-y-4" novalidate>
             <div class="profile-avatar-row">
-                @if ($user->avatarUrl())
+                @if ($avatar && $avatar->isPreviewable())
+                    <img src="{{ $avatar->temporaryUrl() }}" alt="{{ __('Anteprima della nuova foto profilo') }}" class="profile-avatar" width="96" height="96">
+                @elseif ($user->avatarUrl())
                     <img src="{{ $user->avatarUrl(240) }}" alt="{{ __('La tua foto profilo') }}" class="profile-avatar" width="96" height="96">
                 @else
                     <span class="profile-avatar profile-avatar-empty" aria-hidden="true"><x-icona nome="persona" /></span>
@@ -42,9 +44,33 @@
                     @error('last_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="age" class="mb-1 block text-sm font-medium">{{ __('Età') }}</label>
-                    <input id="age" type="number" inputmode="numeric" min="10" max="110" wire:model="age" class="w-full rounded border border-stone-300 px-3 py-2">
-                    @error('age') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    <span class="mb-1 block text-sm font-medium">{{ __('Data di nascita') }}</span>
+                    @php
+                        $mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+                        $selectClass = 'min-w-0 flex-1 rounded border border-stone-300 px-3 py-2';
+                    @endphp
+                    <div class="flex gap-2">
+                        <select wire:model="birth_day" aria-label="{{ __('Giorno') }}" autocomplete="bday-day" class="{{ $selectClass }}">
+                            <option value="">{{ __('Giorno') }}</option>
+                            @foreach (range(1, 31) as $giorno)
+                                <option value="{{ $giorno }}">{{ $giorno }}</option>
+                            @endforeach
+                        </select>
+                        <select wire:model="birth_month" aria-label="{{ __('Mese') }}" autocomplete="bday-month" class="{{ $selectClass }}">
+                            <option value="">{{ __('Mese') }}</option>
+                            @foreach ($mesi as $indice => $mese)
+                                <option value="{{ $indice + 1 }}">{{ ucfirst($mese) }}</option>
+                            @endforeach
+                        </select>
+                        <select wire:model="birth_year" aria-label="{{ __('Anno') }}" autocomplete="bday-year" class="{{ $selectClass }}">
+                            <option value="">{{ __('Anno') }}</option>
+                            @foreach ($birthYears as $anno)
+                                <option value="{{ $anno }}">{{ $anno }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <p class="mt-1 text-xs text-stone-500">{{ __('Facoltativa. Agli altri soci viene mostrata solo l\'età, mai la data di nascita.') }}</p>
+                    @error('birth_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="weight" class="mb-1 block text-sm font-medium">{{ __('Peso (kg)') }}</label>
@@ -63,6 +89,13 @@
                 <label for="phone" class="mb-1 block text-sm font-medium">{{ __('Telefono') }}</label>
                 <input id="phone" type="tel" wire:model="phone" maxlength="30" autocomplete="tel" class="w-full rounded border border-stone-300 px-3 py-2">
                 @error('phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="flex items-start gap-2 text-sm">
+                    <input type="checkbox" wire:model="accept_marketing" class="mt-1">
+                    <span>{{ __('Desidero ricevere via email novità e comunicazioni promozionali da :app. Posso revocare il consenso in ogni momento (anche dal link in fondo a ogni email). Le email di servizio ti arrivano comunque.', ['app' => config('app.name')]) }}</span>
+                </label>
             </div>
 
             <div class="form-actions">

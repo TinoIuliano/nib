@@ -98,6 +98,7 @@
     </header>
 
     <p class="sr-only" role="status" data-theme-status></p>
+    <x-avviso-sito />
     <main id="contenuto" tabindex="-1" class="site-content mx-auto w-full max-w-6xl flex-1 px-4 pt-0 pb-6 sm:px-6 sm:pt-0">
         <a href="{{ route('home') }}" class="site-logo"><img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}" width="900" height="444" class="home-logo" fetchpriority="high"></a>
         {{ $slot }}

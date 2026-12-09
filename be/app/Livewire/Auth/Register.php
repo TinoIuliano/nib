@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Models\User;
+use App\Support\ConsentLogger;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,7 @@ class Register extends Component
             'password' => $data['password'],
         ]);
         $user->forceFill(['privacy_accepted_at' => now()])->save();
+        ConsentLogger::record('terms_acceptance', true, $user, 'registrazione');
         $user->assignRole('socio');
 
         event(new Registered($user));

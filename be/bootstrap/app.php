@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ModalitaManutenzione;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
         $middleware->append(SecurityHeaders::class);
+        $middleware->appendToGroup('web', ModalitaManutenzione::class);
         $middleware->redirectUsersTo('/area-personale');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

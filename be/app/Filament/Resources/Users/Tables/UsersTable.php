@@ -26,7 +26,7 @@ class UsersTable
                 TextColumn::make('name')->label('Nome')->searchable(['name', 'first_name', 'last_name'])->sortable(),
                 TextColumn::make('email')->label('Email')->searchable()->sortable(),
                 TextColumn::make('phone')->label('Telefono')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('age')->label('Età')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('birth_date')->label('Età')->state(fn (User $record) => $record->age)->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('weight')->label('Peso (kg)')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('roles.name')->label('Ruoli')->badge()
                     ->formatStateUsing(fn (?string $state) => UserRole::tryFrom((string) $state)?->label() ?? $state),

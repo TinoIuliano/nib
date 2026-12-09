@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\MailTemplate;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
+use Illuminate\Mail\Markdown;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\HtmlString;
+use Symfony\Component\Mime\Email;
+
+/**
+ * Catalogo dei messaggi email inviati dal sito.
+ * I testi predefiniti sono nel codice; le modifiche dell'amministratore stanno in `mail_templates` e hanno la precedenza.
+ */
+class MailTemplates
+{
+    /** Intestazione interna che lega la mail al suo template; viene tolta prima dell'invio */
+    public const HEADER = 'X-Mail-Template';
+
+    /** Segnaposto disponibili nei testi, con descrizione ed esempio per l'anteprima */
+    public const PLACEHOLDERS = [
+        'app' => ['Nome del sito', 'Napoli in Bike'],
+        'nome' => ['Nome del destinatario', 'Mario Rossi'],
+        'minuti' => ['Minuti di validità del link', '60'],
+    ];
+
+    /** @return array<string, array{label: string, placeholders: list<string>, subject: string, body: string, action_label: ?string}> */
+    public static function catalog(): array
+    {
+        return [
+            'verify_email' => [
+                'label' => 'Verifica indirizzo email (iscrizione)',
+                'placeholders' => ['app', 'nome'],
+                'subject' => 'Verifica il tuo indirizzo email',
+                'body' => '<p>Ciao {nome},</p><p>grazie per esserti registrato su {app}. Conferma il tuo indirizzo email con il pulsante qui sotto.</p><p>Se non hai creato tu l\'account, ignora questo messaggio.</p>',
+                'action_label' => 'Verifica email',
+            ],
+            'reset_password' => [
+                'label' => 'Reimpostazione password',
+                'placeholders' => ['app', 'nome', 'minuti'],
+                'subject' => 'Reimposta la tua password',
+                'body' => '<p>Ciao {nome},</p><p>hai richiesto di reimpostare la password di {app}. Il link scade tra {minuti} minuti.</p><p>Se non l\'hai richiesto tu, ignora questo messaggio: la password resta invariata.</p>',
+                'action_label' => 'Reimposta password',
+            ],
+            'account_approved' => [
+                'label' => 'Account approvato',
+                'placeholders' => ['app', 'nome'],
+                'subject' => 'Il tuo account è stato approvato',
+                'body' => '<p>Ciao {nome},</p><p>la tua registrazione è stata approvata: ora puoi accedere a {app}.</p>',
+                'action_label' => 'Accedi',
+            ],
+        ];
+    }
+
+    public static function definition(string $key): array
+    {
+        return self::catalog()[$key] ?? throw new \InvalidArgumentException("Template email sconosciuto: {$key}");
+    }
+
+    /** @return array{subject: string, body: string, action_label: ?string} Testo predefinito (senza modifiche dell'admin) */
+    public static function defaults(string $key): array
+    {
+        $definition = self::definition($key);
+
+        return ['subject' => $definition['subject'], 'body' => $definition['body'], 'action_label' => $definition['action_label']];
+    }
+
+    /** Crea le righe mancanti, così l'admin le trova tutte nell'elenco */
+    public static function ensureAll(): void
+    {
+        foreach (array_keys(self::catalog()) as $key) {
+            MailTemplate::firstOrCreate(['key' => $key], self::defaults($key));
+        }
+    }
+
+    /** @return array{subject: string, body: string, action_label: ?string} */
+    public static function resolve(string $key): array
+    {
+        $row = MailTemplate::where('key', $key)->first();
+
+        return $row
+            ? ['subject' => $row->subject, 'body' => $row->body, 'action_label' => $row->action_label]
+            : self::defaults($key);
+    }
+
+    /** Un template disattivato dall'admin non invia più la mail corrispondente */
+    public static function isActive(string $key): bool
+    {
+        return ! MailTemplate::where(['key' => $key, 'active' => false])->exists();
+    }
+
+    /** Il RichEditor in modifica tiene lo stato come JSON: qui lo si porta in HTML */
+    public static function html(mixed $body): string
+    {
+        return is_array($body) ? RichContentRenderer::make($body)->toHtml() : (string) $body;
+    }
+
+    /** @return array<string, string> Valori di esempio per l'anteprima */
+    public static function examples(string $key): array
+    {
+        $examples = [];
+        foreach (self::definition($key)['placeholders'] as $name) {
+            $examples[$name] = self::PLACEHOLDERS[$name][1];
+        }
+
+        return $examples;
+    }
+
+    /**
+     * @param  array{subject: string, body: string, action_label: ?string}  $template
+     * @param  array<string, scalar|null>  $vars
+     * @return array{subject: string, html: string}
+     */
+    public static function renderTemplate(array $template, array $vars, ?string $url = null, ?string $footerExtra = null): array
+    {
+        $vars += ['app' => config('app.name')];
+        $plain = [];
+        $escaped = [];
+        foreach ($vars as $name => $value) {
+            $plain['{'.$name.'}'] = (string) $value;
+            $escaped['{'.$name.'}'] = e((string) $value);
+        }
+
+        $subject = strtr($template['subject'], $plain);
+        $html = (string) app(Markdown::class)->render('mail.template', [
+            'content' => new HtmlString(strtr($template['body'], $escaped)),
+            'actionLabel' => $template['action_label'] ?? null,
+            'actionUrl' => $url,
+            'footerExtra' => $footerExtra,
+        ]);
+
+        return ['subject' => $subject, 'html' => $html];
+    }
+
+    public static function message(string $key, array $vars, ?string $url = null): MailMessage
+    {
+        $template = self::resolve($key);
+        $rendered = self::renderTemplate($template, $vars, $url);
+
+        return (new MailMessage)
+            ->subject($rendered['subject'])
+            ->view('mail.raw', ['html' => new HtmlString($rendered['html'])])
+            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader(self::HEADER, $key));
+    }
+
+    /** Usato dall'evento MessageSending: false se il template della mail è disattivato */
+    public static function allowsSending(Email $message): bool
+    {
+        $headers = $message->getHeaders();
+        $key = $headers->get(self::HEADER)?->getBodyAsString();
+
+        if ($key === null) {
+            return true;
+        }
+        $headers->remove(self::HEADER);
+
+        return self::isActive($key);
+    }
+}

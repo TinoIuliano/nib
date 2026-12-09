@@ -15,6 +15,29 @@ class SiteSetting extends Model
 
     public const GTM_PATTERN = '/^GTM-[A-Z0-9]{4,12}$/';
 
+    // Avviso in alto nel sito
+    public const NOTICE_ENABLED = 'notice_enabled';
+
+    public const NOTICE_BLINK = 'notice_blink';
+
+    public const NOTICE_TYPE = 'notice_type';
+
+    public const NOTICE_TITLE = 'notice_title';
+
+    public const NOTICE_TEXT = 'notice_text';
+
+    public const NOTICE_FROM = 'notice_from';
+
+    public const NOTICE_UNTIL = 'notice_until';
+
+    public const NOTICE_WEEKDAYS = 'notice_weekdays';
+
+    public const NOTICE_START_TIME = 'notice_start_time';
+
+    public const NOTICE_END_TIME = 'notice_end_time';
+
+    public const DATA_EXPORT_ENABLED = 'data_export_enabled';
+
     public $incrementing = false;
 
     protected $primaryKey = 'key';
@@ -32,6 +55,12 @@ class SiteSetting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         Cache::forget('site_setting.'.$key);
+    }
+
+    /** Se attivo, i soci scaricano i propri dati dall'area personale. */
+    public static function dataExportEnabled(): bool
+    {
+        return static::get(self::DATA_EXPORT_ENABLED) === '1';
     }
 
     /** ID del contenitore GTM da caricare, solo se il tracciamento è attivo e l'ID è valido. */

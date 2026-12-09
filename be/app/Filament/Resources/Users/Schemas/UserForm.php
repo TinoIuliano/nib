@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Schemas;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\ImageProcessor;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -63,7 +64,7 @@ class UserForm
                     ->schema([
                         TextInput::make('first_name')->label('Nome')->maxLength(100),
                         TextInput::make('last_name')->label('Cognome')->maxLength(100),
-                        TextInput::make('age')->label('Età')->numeric()->integer()->minValue(10)->maxValue(110),
+                        DatePicker::make('birth_date')->label('Data di nascita')->native(false)->maxDate(now()->subYears(10))->minDate(now()->subYears(110)),
                         TextInput::make('weight')->label('Peso (kg)')->numeric()->minValue(20)->maxValue(300)->step(0.1),
                         TextInput::make('strava_url')
                             ->label('Link Strava')

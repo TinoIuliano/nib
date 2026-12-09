@@ -6,8 +6,8 @@ use App\Filament\Resources\Rides\Pages\EditRide;
 use App\Filament\Resources\Rides\RelationManagers\CommentsRelationManager;
 use App\Filament\Resources\Rides\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\Users\Pages\EditUser;
-use App\Models\RidePhoto;
 use App\Models\RideComment;
+use App\Models\RidePhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -40,7 +40,7 @@ class AdminPanelTest extends TestCase
                 'name' => 'Mario Rossi',
                 'first_name' => 'Mario',
                 'last_name' => 'Rossi',
-                'age' => 41,
+                'birth_date' => now()->subYears(41)->subDay()->toDateString(),
                 'weight' => 72.5,
                 'phone' => '+39 333 1234567',
                 'strava_url' => 'https://strava.app.link/abc123',

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\AuditLog;
 use App\Services\ImageProcessor;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -37,7 +38,12 @@ class EditUser extends EditRecord
         $roles = array_values(array_filter((array) ($this->form->getRawState()['roles'] ?? []), fn ($role) => UserRole::tryFrom((string) $role)));
 
         if ($this->record->id !== auth()->id() && $roles !== []) {
+            $before = $this->record->getRoleNames()->sort()->values()->all();
             $this->record->syncRoles($roles);
+
+            if ($before !== collect($roles)->sort()->values()->all()) {
+                AuditLog::record('user.roles_changed', $this->record, $this->record->name, ['ruoli' => $roles]);
+            }
         }
     }
 

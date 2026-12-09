@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Filament\OrderedNavigationManager;
+use App\Support\MailTemplates;
+use Filament\Navigation\NavigationManager;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -13,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(NavigationManager::class, fn () => new OrderedNavigationManager);
     }
 
     public function boot(): void
@@ -21,19 +25,15 @@ class AppServiceProvider extends ServiceProvider
         // In produzione tutti gli URL generati (asset, link, redirect) usano HTTPS.
         URL::forceHttps($this->app->isProduction());
 
-        VerifyEmail::toMailUsing(fn ($notifiable, string $url) => (new MailMessage)
-            ->subject('Verifica il tuo indirizzo email')
-            ->greeting('Ciao '.$notifiable->name.',')
-            ->line('Grazie per esserti registrato su '.config('app.name').'. Conferma il tuo indirizzo email con il pulsante qui sotto.')
-            ->action('Verifica email', $url)
-            ->line('Se non hai creato tu l\'account, ignora questo messaggio.'));
+        VerifyEmail::toMailUsing(fn ($notifiable, string $url) => MailTemplates::message('verify_email', ['nome' => $notifiable->name], $url));
 
-        ResetPassword::toMailUsing(fn ($notifiable, string $token) => (new MailMessage)
-            ->subject('Reimposta la tua password')
-            ->greeting('Ciao '.$notifiable->name.',')
-            ->line('Hai richiesto di reimpostare la password di '.config('app.name').'.')
-            ->action('Reimposta password', route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]))
-            ->line('Il link scade tra '.config('auth.passwords.'.config('auth.defaults.passwords').'.expire').' minuti. Se non hai chiesto tu il reset, ignora questo messaggio.'));
+        ResetPassword::toMailUsing(fn ($notifiable, string $token) => MailTemplates::message('reset_password', [
+            'nome' => $notifiable->name,
+            'minuti' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
+        ], route('password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()])));
+
+        // Se l'admin disattiva un template, la mail corrispondente non viene più inviata
+        Event::listen(MessageSending::class, fn (MessageSending $event) => MailTemplates::allowsSending($event->message) ? null : false);
 
         Password::defaults(function () {
             $rule = Password::min(10)->letters()->numbers()->symbols();

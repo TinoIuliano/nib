@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Difficulty;
+use App\Models\Concerns\RecordsAdminActions;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'starts_at', 'ends_at', 'difficulty', 'description', 'meeting_lat', 'meeting_lng'])]
 class Ride extends Model
 {
+    use RecordsAdminActions;
+
+    public function auditLabel(): string
+    {
+        return $this->name;
+    }
+
     protected static function booted(): void
     {
         // Le righe spariscono in cascata dal database: i file vanno eliminati prima
