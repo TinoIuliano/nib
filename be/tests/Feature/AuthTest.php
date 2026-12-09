@@ -120,6 +120,8 @@ class AuthTest extends TestCase
         $path = $user->fresh()->avatar_path;
         Storage::disk('public')->assertExists($path);
 
+        $component->assertSeeHtml('data-foto-intera="'.Storage::disk('public')->url($path).'"');
+
         $component->call('removeAvatar');
         Storage::disk('public')->assertMissing($path);
         $this->assertNull($user->fresh()->avatar_path);

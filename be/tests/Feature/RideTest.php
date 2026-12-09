@@ -139,6 +139,23 @@ class RideTest extends TestCase
         $this->assertDatabaseHas('rides', ['id' => $ride->id]);
     }
 
+    public function test_giro_concluso_non_accetta_modifiche_di_partecipanti_e_salvataggio(): void
+    {
+        $organizer = User::factory()->create();
+        $ride = $this->giroPassato($organizer);
+        $socio = User::factory()->create();
+
+        Livewire::actingAs($organizer)->test(RideDetail::class, ['ride' => $ride])
+            ->set('newParticipantId', (string) $socio->id)->call('addParticipant')->assertForbidden();
+        $this->assertDatabaseMissing('ride_user', ['ride_id' => $ride->id, 'user_id' => $socio->id]);
+
+        // Giro concluso mentre il form di modifica era aperto
+        $aperto = $this->giro($organizer);
+        $componente = Livewire::actingAs($organizer)->test(CreateRide::class, ['ride' => $aperto]);
+        $aperto->update(['starts_at' => now()->subDay(), 'ends_at' => now()->subHour()]);
+        $componente->set('name', 'Nuovo nome')->call('save')->assertForbidden();
+    }
+
     private function conRuolo(string $role): User
     {
         Role::findOrCreate($role);

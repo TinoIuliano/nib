@@ -38,6 +38,13 @@ class SiteSetting extends Model
 
     public const DATA_EXPORT_ENABLED = 'data_export_enabled';
 
+    // Link ai social nel footer: rete => [chiave in site_settings, etichetta, domini ammessi]
+    public const SOCIAL = [
+        'facebook' => ['social_facebook', 'Facebook', ['facebook.com', 'fb.com', 'fb.me']],
+        'instagram' => ['social_instagram', 'Instagram', ['instagram.com']],
+        'tiktok' => ['social_tiktok', 'TikTok', ['tiktok.com']],
+    ];
+
     public $incrementing = false;
 
     protected $primaryKey = 'key';
@@ -55,6 +62,17 @@ class SiteSetting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         Cache::forget('site_setting.'.$key);
+    }
+
+    /** @return array<string, ?string> URL dei social (null se non impostato), nell'ordine di SOCIAL. */
+    public static function socialLinks(): array
+    {
+        // Senza database (es. pagina d'errore 500) i link risultano vuoti
+        try {
+            return array_map(fn (array $rete) => filled($url = static::get($rete[0])) ? $url : null, self::SOCIAL);
+        } catch (\Throwable) {
+            return array_map(fn () => null, self::SOCIAL);
+        }
     }
 
     /** Se attivo, i soci scaricano i propri dati dall'area personale. */

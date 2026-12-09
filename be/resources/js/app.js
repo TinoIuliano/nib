@@ -4,6 +4,8 @@ import './guida-sito.js';
 import './calendario.js';
 import './condividi.js';
 import './cookie-consent.js';
+import './scroll-messaggi.js';
+import './foto-profilo.js';
 
 const header = document.querySelector('[data-site-header]');
 const menuButton = document.querySelector('[data-menu-toggle]');

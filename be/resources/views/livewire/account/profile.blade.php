@@ -14,7 +14,9 @@
                 @if ($avatar && $avatar->isPreviewable())
                     <img src="{{ $avatar->temporaryUrl() }}" alt="{{ __('Anteprima della nuova foto profilo') }}" class="profile-avatar" width="96" height="96">
                 @elseif ($user->avatarUrl())
-                    <img src="{{ $user->avatarUrl(240) }}" alt="{{ __('La tua foto profilo') }}" class="profile-avatar" width="96" height="96">
+                    <button type="button" class="avatar-open" data-foto-intera="{{ $user->avatarUrl() }}" data-foto-alt="{{ __('La tua foto profilo') }}" aria-label="{{ __('Ingrandisci la tua foto profilo') }}">
+                        <img src="{{ $user->avatarUrl(240) }}" alt="" class="profile-avatar" width="96" height="96">
+                    </button>
                 @else
                     <span class="profile-avatar profile-avatar-empty" aria-hidden="true"><x-icona nome="persona" /></span>
                 @endif

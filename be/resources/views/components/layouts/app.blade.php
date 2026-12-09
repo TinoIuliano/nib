@@ -115,18 +115,24 @@
         <p class="sr-only" role="status" data-share-status></p>
         <button type="button" class="share-close" data-share-close>{{ __('Chiudi') }}</button>
     </dialog>
+    <dialog class="foto-dialog" data-foto-dialog aria-label="{{ __('Foto profilo') }}">
+        <button type="button" class="foto-dialog-close" data-foto-chiudi aria-label="{{ __('Chiudi') }}">&times;</button>
+        <img src="" alt="">
+    </dialog>
     <footer class="border-t border-stone-200 bg-surface">
         <div class="mx-auto max-w-6xl px-4 py-7 text-center text-sm text-stone-500 sm:px-6">
-            @if ($legalMenu)
-                <nav class="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="{{ __('Informazioni legali') }}">
-                    @foreach ($legalMenu as $item)
-                        <a href="{{ $menuUrl($item) }}" class="underline">{{ __($item['label']) }}</a>
-                    @endforeach
-                </nav>
-            @endif
+            <nav class="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="{{ __('Informazioni legali') }}">
+                @foreach ($legalMenu as $item)
+                    <a href="{{ $menuUrl($item) }}" class="underline">{{ __($item['label']) }}</a>
+                @endforeach
+                @if ($gtmId)
+                    <button type="button" class="underline" data-cookie-settings>{{ __('Gestisci cookie') }}</button>
+                @endif
+                <button type="button" class="underline" data-guide-open hidden>{{ __('Guida al sito') }}</button>
+            </nav>
             Copyright &copy; {{ date('Y') }} {{ config('app.name') }} | {{ __('Tutti i diritti riservati.') }}
             <br><a href="mailto:info@napoliinbike.it" class="underline">info@napoliinbike.it</a>
-            <p class="mt-3">@if ($gtmId)<button type="button" class="underline" data-cookie-settings>{{ __('Gestisci cookie') }}</button> &middot; @endif<button type="button" class="underline" data-guide-open hidden>{{ __('Guida al sito') }}</button></p>
+            <x-social-links class="mt-3" />
         </div>
     </footer>
     @if ($gtmId)

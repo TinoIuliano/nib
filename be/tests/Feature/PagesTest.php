@@ -83,6 +83,7 @@ class PagesTest extends TestCase
             ->assertSee('40 anni')
             ->assertSee('333 1234567')
             ->assertSee('https://www.strava.com/athletes/1', false)
+            ->assertSee('class="strava-link"', false)
             ->assertDontSee('Aaron Nonattivo');
     }
 

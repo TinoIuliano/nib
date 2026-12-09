@@ -86,6 +86,9 @@ class CreateRide extends Component
 
     public function save()
     {
+        // Il giro può essersi concluso mentre il form era aperto
+        abort_if($this->ride && ! auth()->user()->canEditRide($this->ride), 403);
+
         $data = $this->validate();
         $data['description'] = trim($data['description'] ?? '') ?: null;
 

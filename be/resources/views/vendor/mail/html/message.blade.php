@@ -21,8 +21,7 @@
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-[{{ config('app.name') }}]({{ config('app.url') }})<br>
-© {{ date('Y') }} {{ config('app.name') }}. {{ __('All rights reserved.') }}
+{!! \App\Support\MailFooter::markdown() !!}
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>
