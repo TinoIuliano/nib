@@ -49,8 +49,7 @@ class UserForm
                             ->required()
                             ->dehydrated(false)
                             ->afterStateHydrated(fn (Select $component, ?User $record) => $component->state($record?->getRoleNames()->all() ?: [UserRole::Socio->value]))
-                            ->disabled(fn (?User $record) => $record?->id === auth()->id())
-                            ->helperText('Un utente può avere più ruoli. Admin: può fare tutto. Moderatore: modifica i giri e i loro partecipanti. Presidente e Consigliere: cariche mostrate nella pagina Società, per il resto come un socio. Socio: utilizzatore semplice del sito. I propri ruoli non si possono cambiare.'),                        DateTimePicker::make('approved_at')
+                            ->helperText('Un utente può avere più ruoli (anche l\'admin, ad esempio Admin e Consigliere insieme per comparire nell\'organigramma). Admin: può fare tutto. Moderatore: modifica i giri e i loro partecipanti. Presidente e Consigliere: cariche mostrate nella pagina Società, per il resto come un socio. Socio: utilizzatore semplice del sito. Sul proprio account il ruolo Admin non si può togliere.'),                        DateTimePicker::make('approved_at')
                             ->label('Approvato il')
                             ->seconds(false)
                             ->helperText('Vuoto = in attesa. Per avvisare l\'utente via email usa l\'azione «Approva» dall\'elenco.'),

@@ -32,12 +32,16 @@ class EditUser extends EditRecord
         return $record;
     }
 
-    // Il ruolo non è una colonna: va sincronizzato a parte (il proprio ruolo non è modificabile)
+    // Il ruolo non è una colonna: va sincronizzato a parte. Sul proprio account l'admin può aggiungere altri ruoli ma non perdere il proprio
     protected function afterSave(): void
     {
         $roles = array_values(array_filter((array) ($this->form->getRawState()['roles'] ?? []), fn ($role) => UserRole::tryFrom((string) $role)));
 
-        if ($this->record->id !== auth()->id() && $roles !== []) {
+        if ($this->record->id === auth()->id() && $this->record->isAdmin()) {
+            $roles = array_values(array_unique([...$roles, UserRole::Admin->value]));
+        }
+
+        if ($roles !== []) {
             $before = $this->record->getRoleNames()->sort()->values()->all();
             $this->record->syncRoles($roles);
 

@@ -256,7 +256,7 @@ Gestite come in Fantasie D'Artista, nella stessa grafica del sito (tema chiaro/s
 - Quando esisteranno vecchie URL con una pagina equivalente, reindirizzarle con 301 puntuali in `routes/web.php`.
 
 ## Ruoli
-Spatie Permission, enum `App\Enums\UserRole`, creati dalla migrazione `2026_12_05_160000_create_user_roles` e dal seeder (il vecchio ruolo `user` è diventato `socio`; chi non ha ruolo diventa socio; i nuovi registrati sono soci). Il ruolo si assegna dal pannello admin (Utenti → Modifica → Ruoli; un utente può avere più ruoli, es. socio + consigliere + moderatore, e i poteri si sommano; i propri ruoli non sono modificabili).
+Spatie Permission, enum `App\Enums\UserRole`, creati dalla migrazione `2026_12_05_160000_create_user_roles` e dal seeder (il vecchio ruolo `user` è diventato `socio`; chi non ha ruolo diventa socio; i nuovi registrati sono soci). Il ruolo si assegna dal pannello admin (Utenti → Modifica → Ruoli; un utente può avere più ruoli, es. socio + consigliere + moderatore, e i poteri si sommano; sul proprio account si possono aggiungere ruoli (es. admin + consigliere per comparire nell'organigramma) ma il ruolo admin non si può togliere).
 
 | Ruolo | Permessi |
 |---|---|

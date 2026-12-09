@@ -143,6 +143,21 @@ class AdminPanelTest extends TestCase
         $this->assertEqualsCanonicalizing(['socio', 'consigliere', 'moderatore'], $utente->fresh()->getRoleNames()->all());
     }
 
+    public function test_admin_aggiunge_consigliere_a_se_stesso_senza_perdere_admin(): void
+    {
+        $admin = $this->admin();
+        Role::findOrCreate('consigliere');
+        $admin->update(['first_name' => 'Tino', 'last_name' => 'Admin', 'approved_at' => now(), 'email_verified_at' => now()]);
+
+        Livewire::actingAs($admin)->test(EditUser::class, ['record' => $admin->getRouteKey()])
+            ->fillForm(['roles' => ['consigliere']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEqualsCanonicalizing(['admin', 'consigliere'], $admin->fresh()->getRoleNames()->all());
+        $this->get(route('pages.show', 'societa'))->assertSee('Tino Admin');
+    }
+
     public function test_eliminando_un_utente_si_eliminano_i_file_delle_sue_foto(): void
     {
         Storage::fake('public');
