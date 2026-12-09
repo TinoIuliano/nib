@@ -31,6 +31,7 @@ class Newsletter
     {
         return User::role($roles)
             ->whereNotNull('approved_at')
+            ->whereNull('suspended_at')
             ->whereNotNull('email_verified_at')
             ->whereNotNull('marketing_consent_at');
     }

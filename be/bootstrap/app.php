@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BloccaUtentiNonAttivi;
 use App\Http\Middleware\ModalitaManutenzione;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', ModalitaManutenzione::class);
+        $middleware->appendToGroup('web', BloccaUtentiNonAttivi::class);
         $middleware->redirectUsersTo('/area-personale');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

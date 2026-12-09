@@ -51,6 +51,13 @@ class Login extends Component
             throw ValidationException::withMessages(['email' => __('Il tuo account è in attesa di approvazione da parte di un amministratore.')]);
         }
 
+        if ($user->isSuspended() && ! $user->isAdmin()) {
+            Auth::logout();
+            RateLimiter::clear($key);
+
+            throw ValidationException::withMessages(['email' => __('Il tuo account è sospeso. Per informazioni contatta un amministratore.')]);
+        }
+
         RateLimiter::clear($key);
 
         session()->regenerate();

@@ -34,6 +34,13 @@ class UsersTable
                     ->label('Approvato')
                     ->boolean()
                     ->state(fn (User $record) => $record->isApproved()),
+                IconColumn::make('suspended_at')
+                    ->label('Sospeso')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-pause-circle')
+                    ->falseIcon('')
+                    ->trueColor('danger')
+                    ->state(fn (User $record) => $record->isSuspended()),
                 IconColumn::make('email_verified_at')
                     ->label('Email verificata')
                     ->boolean()
@@ -70,6 +77,27 @@ class UsersTable
                     ->action(function (User $record) {
                         $record->revokeApproval();
                         Notification::make()->title('Approvazione revocata')->warning()->send();
+                    }),
+                Action::make('sospendi')
+                    ->label('Sospendi')
+                    ->icon('heroicon-o-pause-circle')
+                    ->color('danger')
+                    ->visible(fn (User $record) => ! $record->isSuspended() && $record->id !== auth()->id() && ! $record->hasRole('admin'))
+                    ->requiresConfirmation()
+                    ->modalDescription('L\'utente viene disconnesso subito e non potrà più accedere finché non lo riattivi. I suoi dati restano.')
+                    ->action(function (User $record) {
+                        $record->suspend();
+                        Notification::make()->title('Utente sospeso')->warning()->send();
+                    }),
+                Action::make('riattiva')
+                    ->label('Riattiva')
+                    ->icon('heroicon-o-play-circle')
+                    ->color('success')
+                    ->visible(fn (User $record) => $record->isSuspended())
+                    ->requiresConfirmation()
+                    ->action(function (User $record) {
+                        $record->reinstate();
+                        Notification::make()->title('Utente riattivato')->success()->send();
                     }),
                 ViewAction::make(),
                 EditAction::make(),

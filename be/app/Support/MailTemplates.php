@@ -23,6 +23,8 @@ class MailTemplates
         'app' => ['Nome del sito', 'Napoli in Bike'],
         'nome' => ['Nome del destinatario', 'Mario Rossi'],
         'minuti' => ['Minuti di validità del link', '60'],
+        'utente' => ['Nome del nuovo iscritto', 'Luca Bianchi'],
+        'email' => ['Email del nuovo iscritto', 'luca.bianchi@example.com'],
     ];
 
     /** @return array<string, array{label: string, placeholders: list<string>, subject: string, body: string, action_label: ?string}> */
@@ -49,6 +51,13 @@ class MailTemplates
                 'subject' => 'Il tuo account è stato approvato',
                 'body' => '<p>Ciao {nome},</p><p>la tua registrazione è stata approvata: ora puoi accedere a {app}.</p>',
                 'action_label' => 'Accedi',
+            ],
+            'new_user_to_approve' => [
+                'label' => 'Nuovo iscritto da approvare (agli amministratori)',
+                'placeholders' => ['app', 'nome', 'utente', 'email'],
+                'subject' => 'Nuovo iscritto da approvare: {utente}',
+                'body' => '<p>Ciao {nome},</p><p>{utente} ({email}) ha verificato il suo indirizzo email su {app} e attende la tua approvazione.</p>',
+                'action_label' => 'Apri la scheda utente',
             ],
         ];
     }

@@ -39,6 +39,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return $this->approved_at ? 'user.approved' : 'user.approval_revoked';
         }
 
+        if ($event === 'updated' && $changed === ['suspended_at']) {
+            return $this->suspended_at ? 'user.suspended' : 'user.reinstated';
+        }
+
         return 'user.'.$event;
     }
 
@@ -68,6 +72,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'marketing_consent_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'password' => 'hashed',
@@ -116,6 +121,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $this->forceFill(['approved_at' => null])->save();
     }
 
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    public function suspend(): void
+    {
+        $this->forceFill(['suspended_at' => now()])->save();
+    }
+
+    public function reinstate(): void
+    {
+        $this->forceFill(['suspended_at' => null])->save();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isAdmin();
@@ -125,6 +145,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNotNull('approved_at')
+            ->whereNull('suspended_at')
             ->whereNotNull('email_verified_at')
             ->orderByRaw('LOWER(COALESCE(NULLIF(first_name, \'\'), name))')
             ->orderByRaw('LOWER(COALESCE(last_name, \'\'))');
