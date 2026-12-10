@@ -6,7 +6,7 @@
 @endphp
 <li class="ride-comment" id="commento-{{ $comment->id }}">
     <div class="ride-comment-head">
-        <strong class="ride-organizer">{{ $comment->author->name }}</strong>
+        <strong class="ride-organizer">{{ $comment->author->publicName() }}</strong>
         <span class="text-xs text-stone-600">{{ $comment->created_at->diffForHumans() }}</span>
     </div>
 

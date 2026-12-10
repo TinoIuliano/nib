@@ -45,6 +45,12 @@
                     <input id="last_name" type="text" wire:model="last_name" maxlength="100" autocomplete="family-name" class="w-full rounded border border-stone-300 px-3 py-2">
                     @error('last_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
+                <div class="sm:col-span-2">
+                    <label for="nickname" class="mb-1 block text-sm font-medium">{{ __('Nickname') }}</label>
+                    <input id="nickname" type="text" wire:model="nickname" maxlength="50" autocomplete="nickname" class="w-full rounded border border-stone-300 px-3 py-2" aria-describedby="nickname-aiuto">
+                    <p id="nickname-aiuto" class="mt-1 text-sm">{{ __('Se lo inserisci, al posto del tuo nome verrà mostrato questo nickname (giri, foto, commenti, squadra). Deve essere unico.') }}</p>
+                    @error('nickname') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                </div>
                 <div>
                     <span class="mb-1 block text-sm font-medium">{{ __('Data di nascita') }}</span>
                     @php

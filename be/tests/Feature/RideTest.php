@@ -7,7 +7,10 @@ use App\Livewire\Rides\RideDetail;
 use App\Livewire\Rides\RideList;
 use App\Models\Ride;
 use App\Models\User;
+use App\Notifications\NewRideCreated;
+use App\Notifications\RideParticipantJoined;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -100,6 +103,17 @@ class RideTest extends TestCase
             ->assertSee('Luca Bianchi')
             ->assertSee('ride-organizer', false)
             ->assertSee('ridePreview(40.83, 14.25)', false);
+    }
+
+    public function test_dettaglio_giro_usa_il_nickname_dell_organizzatore(): void
+    {
+        $ride = $this->giro(User::factory()->create(['name' => 'Luca Bianchi', 'nickname' => 'Lucky']));
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('rides.show', $ride))
+            ->assertOk()
+            ->assertSee('Lucky')
+            ->assertDontSee('Luca Bianchi');
     }
 
     private function giroPassato(User $organizer, array $attrs = []): Ride
@@ -290,6 +304,40 @@ class RideTest extends TestCase
 
         $component->call('toggleParticipation', $ride->id);
         $this->assertFalse($ride->participants()->whereKey($user->id)->exists());
+    }
+
+    public function test_nuovo_giro_avvisa_i_soci_attivi_ma_non_l_organizzatore(): void
+    {
+        Notification::fake();
+        $organizer = User::factory()->create();
+        $socio = User::factory()->create();
+        $inAttesa = User::factory()->create(['approved_at' => null]);
+
+        Livewire::actingAs($organizer)->test(CreateRide::class)
+            ->set('name', 'Giro a Posillipo')
+            ->set('starts_at', now()->addDays(2)->format('Y-m-d\TH:i'))
+            ->set('ends_at', now()->addDays(2)->addHours(3)->format('Y-m-d\TH:i'))
+            ->set('difficulty', 'medio')
+            ->set('meeting_lat', 40.8)
+            ->set('meeting_lng', 14.2)
+            ->call('save');
+
+        Notification::assertSentTo($socio, NewRideCreated::class);
+        Notification::assertNotSentTo([$organizer, $inAttesa], NewRideCreated::class);
+    }
+
+    public function test_iscrizione_avvisa_l_organizzatore_solo_quando_ci_si_iscrive(): void
+    {
+        Notification::fake();
+        $organizer = User::factory()->create();
+        $user = User::factory()->create();
+        $ride = $this->giro($organizer);
+
+        $component = Livewire::actingAs($user)->test(RideList::class)->call('toggleParticipation', $ride->id);
+        Notification::assertSentToTimes($organizer, RideParticipantJoined::class, 1);
+
+        $component->call('toggleParticipation', $ride->id);
+        Notification::assertSentToTimes($organizer, RideParticipantJoined::class, 1);
     }
 
     public function test_organizzatore_non_partecipa_al_proprio_giro(): void

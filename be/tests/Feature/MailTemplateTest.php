@@ -55,6 +55,6 @@ class MailTemplateTest extends TestCase
 
         $admin = User::factory()->create()->assignRole('admin');
         $this->actingAs($admin)->get('/admin/mail-templates')->assertOk()->assertSee('Account approvato');
-        $this->assertSame(5, \App\Models\MailTemplate::count());
+        $this->assertSame(7, \App\Models\MailTemplate::count());
     }
 }

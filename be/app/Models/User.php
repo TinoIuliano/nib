@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'first_name', 'last_name', 'avatar_path', 'birth_date', 'weight', 'strava_url', 'phone'])]
+#[Fillable(['name', 'email', 'password', 'first_name', 'last_name', 'nickname', 'avatar_path', 'birth_date', 'weight', 'strava_url', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
@@ -154,6 +154,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function displayName(): string
     {
         return trim($this->first_name.' '.$this->last_name) ?: $this->name;
+    }
+
+    // Nome mostrato pubblicamente nel sito: il nickname, se valorizzato
+    public function publicName(): string
+    {
+        return $this->nickname ?: $this->name;
     }
 
     public function isAdmin(): bool

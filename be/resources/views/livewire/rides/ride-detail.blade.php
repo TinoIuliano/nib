@@ -16,7 +16,7 @@
             <strong>{{ $ride->starts_at->translatedFormat('l j F Y, H:i') }}</strong>
             – {{ $ride->ends_at->isSameDay($ride->starts_at) ? $ride->ends_at->format('H:i') : $ride->ends_at->translatedFormat('j F Y, H:i') }}
         </p>
-        <p class="ride-organizer-line"><x-icona nome="persona" />{{ __('Organizzato da') }} <strong class="ride-organizer">{{ $ride->organizer->name }}</strong></p>
+        <p class="ride-organizer-line"><x-icona nome="persona" />{{ __('Organizzato da') }} <strong class="ride-organizer">{{ $ride->organizer->publicName() }}</strong></p>
     </section>
 
     <div class="content-panel space-y-6">
@@ -40,9 +40,9 @@
                 <ul class="mt-1 flex flex-wrap gap-2 text-sm">
                     @foreach ($ride->participants as $participant)
                         <li class="ride-chip">
-                            {{ $participant->name }}
+                            {{ $participant->publicName() }}
                             @if ($canEdit)
-                                <button type="button" wire:click="removeParticipant({{ $participant->id }})" wire:confirm="{{ __('Togliere :nome dai partecipanti?', ['nome' => $participant->name]) }}" class="ml-1 font-bold" aria-label="{{ __('Togli :nome dai partecipanti', ['nome' => $participant->name]) }}">&times;</button>
+                                <button type="button" wire:click="removeParticipant({{ $participant->id }})" wire:confirm="{{ __('Togliere :nome dai partecipanti?', ['nome' => $participant->publicName()]) }}" class="ml-1 font-bold" aria-label="{{ __('Togli :nome dai partecipanti', ['nome' => $participant->publicName()]) }}">&times;</button>
                             @endif
                         </li>
                     @endforeach
@@ -55,7 +55,7 @@
                     <select id="new_participant_id" wire:model="newParticipantId" class="rounded border border-stone-300 px-3 py-2 text-sm">
                         <option value="">{{ __('Aggiungi un partecipante…') }}</option>
                         @foreach ($addableUsers as $candidate)
-                            <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                            <option value="{{ $candidate->id }}">{{ $candidate->publicName() }}</option>
                         @endforeach
                     </select>
                     <button type="button" wire:click="addParticipant" class="button-primary button-success">{{ __('Aggiungi') }}</button>
@@ -97,14 +97,14 @@
                             @if ($participantCandidates->isNotEmpty())
                                 <optgroup label="{{ __('Partecipanti') }}">
                                     @foreach ($participantCandidates as $candidate)
-                                        <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                                        <option value="{{ $candidate->id }}">{{ $candidate->publicName() }}</option>
                                     @endforeach
                                 </optgroup>
                             @endif
                             @if ($otherCandidates->isNotEmpty())
                                 <optgroup label="{{ __('Altri utenti') }}">
                                     @foreach ($otherCandidates as $candidate)
-                                        <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                                        <option value="{{ $candidate->id }}">{{ $candidate->publicName() }}</option>
                                     @endforeach
                                 </optgroup>
                             @endif

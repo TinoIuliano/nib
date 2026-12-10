@@ -29,6 +29,10 @@ class MailTemplates
         'email_mittente' => ['Email di chi scrive dal modulo Contattaci', 'anna.verdi@example.com'],
         'oggetto' => ['Oggetto scelto nel modulo Contattaci', 'Voglio diventare sponsor'],
         'messaggio' => ['Testo del messaggio inviato dal modulo Contattaci', 'Buongiorno, vorrei avere informazioni.'],
+        'giro' => ['Nome del giro', 'Giro del lungomare'],
+        'data_giro' => ['Data e ora di inizio del giro', 'sabato 20 dicembre 2026, 09:00'],
+        'organizzatore' => ['Nome dell\'organizzatore del giro', 'Luca Bianchi'],
+        'partecipante' => ['Nome del socio che si è iscritto al giro', 'Anna Verdi'],
     ];
 
     /** @return array<string, array{label: string, placeholders: list<string>, subject: string, body: string, action_label: ?string}> */
@@ -69,6 +73,20 @@ class MailTemplates
                 'subject' => 'Contattaci: {oggetto}',
                 'body' => '<p>{nome_mittente} ({email_mittente}) ha scritto dal modulo Contattaci di {app}.</p><p><strong>Oggetto:</strong> {oggetto}</p><p style="white-space: pre-line">{messaggio}</p><p>Rispondendo a questa mail la risposta arriva direttamente a chi ha scritto.</p>',
                 'action_label' => null,
+            ],
+            'new_ride' => [
+                'label' => 'Nuovo giro (a tutti i soci)',
+                'placeholders' => ['app', 'nome', 'giro', 'data_giro', 'organizzatore'],
+                'subject' => 'Nuovo giro: {giro}',
+                'body' => '<p>Ciao {nome},</p><p>{organizzatore} ha organizzato un nuovo giro su {app}: <strong>{giro}</strong>, {data_giro}.</p><p>Apri la scheda per i dettagli e, se vuoi, iscriviti.</p>',
+                'action_label' => 'Vedi il giro',
+            ],
+            'ride_participant_joined' => [
+                'label' => 'Nuovo partecipante al giro (all\'organizzatore)',
+                'placeholders' => ['app', 'nome', 'giro', 'data_giro', 'partecipante'],
+                'subject' => '{partecipante} partecipa al giro {giro}',
+                'body' => '<p>Ciao {nome},</p><p>{partecipante} si è iscritto al tuo giro <strong>{giro}</strong> ({data_giro}).</p>',
+                'action_label' => 'Vedi il giro',
             ],
         ];
     }

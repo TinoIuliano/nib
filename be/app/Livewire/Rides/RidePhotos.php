@@ -70,12 +70,12 @@ class RidePhotos extends Component
 
     public function render()
     {
-        $photos = $this->ride->photos()->with('author:id,name')->get();
+        $photos = $this->ride->photos()->with('author:id,name,nickname')->get();
 
         return view('livewire.rides.ride-photos', [
             'photos' => $photos,
             'canAdd' => ! $this->readonly && auth()->user()->canAddRidePhotos($this->ride),
-            'gallery' => $photos->map(fn (RidePhoto $p) => ['url' => $p->url(), 'author' => $p->author->name])->values(),
+            'gallery' => $photos->map(fn (RidePhoto $p) => ['url' => $p->url(), 'author' => $p->author->publicName()])->values(),
         ]);
     }
 }

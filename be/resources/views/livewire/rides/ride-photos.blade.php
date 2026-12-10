@@ -15,7 +15,7 @@
             @foreach ($photos as $i => $photo)
                 <li wire:key="foto-{{ $photo->id }}" class="ride-gallery-item">
                     <button type="button" @click="open = {{ $i }}" class="ride-gallery-open" aria-label="{{ __('Ingrandisci la foto :n', ['n' => $i + 1]) }}">
-                        <img src="{{ $photo->thumbUrl() }}" srcset="{{ $photo->srcset() }}" sizes="(min-width: 40rem) 8rem, 33vw" width="480" height="480" decoding="async" alt="{{ __('Foto del giro di :nome', ['nome' => $photo->author->name]) }}" loading="lazy">
+                        <img src="{{ $photo->thumbUrl() }}" srcset="{{ $photo->srcset() }}" sizes="(min-width: 40rem) 8rem, 33vw" width="480" height="480" decoding="async" alt="{{ __('Foto del giro di :nome', ['nome' => $photo->author->publicName()]) }}" loading="lazy">
                     </button>
                     @if (! $readonly && auth()->user()->canManagePhoto($photo))
                         <button type="button" wire:click="delete({{ $photo->id }})" wire:confirm="{{ __('Eliminare questa foto?') }}" class="ride-gallery-delete" aria-label="{{ __('Elimina la foto :n', ['n' => $i + 1]) }}">&times;</button>

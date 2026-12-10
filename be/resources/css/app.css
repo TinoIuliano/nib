@@ -839,7 +839,14 @@
 
     .ride-search {
         display: flex;
+        flex-direction: column;
         gap: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+        .ride-search {
+            flex-direction: row;
+        }
     }
 
     .ride-results {
@@ -863,7 +870,14 @@
 
     .ride-search input {
         min-width: 0;
-        flex: 1;
+        width: 100%;
+    }
+
+    @media (min-width: 640px) {
+        .ride-search input {
+            flex: 1;
+            width: auto;
+        }
     }
 
     .ride-search .button-primary {
@@ -1324,9 +1338,9 @@
     .team-avatar { display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; border-radius: 999px; border: 2px solid var(--border); object-fit: cover; }
     .team-card h2 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
     .team-card dl { width: 100%; margin: .25rem 0 0; display: grid; gap: .35rem; text-align: left; font-size: .95rem; }
-    .team-card dl div { display: flex; justify-content: space-between; gap: .75rem; }
+    .team-card dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .75rem; }
     .team-card dt { font-weight: 600; flex: none; }
-    .team-card dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+    .team-card dd { margin: 0; flex: 1 1 auto; max-width: 100%; overflow-wrap: break-word; text-align: right; }
     .strava-link { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; margin-top: .5rem; padding: .55rem .9rem; border-radius: 999px; background: #fc4c02; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; transition: transform .15s, box-shadow .15s, background-color .15s; }
     .strava-link:hover, .strava-link:focus-visible { background: #d93f00; box-shadow: 0 4px 12px rgb(252 76 2 / .35); transform: translateY(-2px); text-decoration: none; color: #fff; }
     .strava-link-freccia { width: 1rem; height: 1rem; flex: none; opacity: .85; }
@@ -1334,6 +1348,7 @@
     .page-figure figcaption { margin-bottom: .75rem; font-size: 1.5rem; font-weight: 700; color: var(--intro-title); }
     .page-image { display: block; width: 100%; max-width: 48rem; height: auto; margin-inline: auto; border-radius: .75rem; }
     .team-role { margin: 0; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--intro-title); }
+    .team-email { margin: 0; max-width: 100%; font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
     .team-card-empty { justify-content: center; min-height: 10rem; border-style: dashed; }
 
     .org-chart { display: flex; flex-direction: column; align-items: center; gap: 0; }

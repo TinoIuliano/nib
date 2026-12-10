@@ -5,6 +5,7 @@ namespace App\Livewire\Account;
 use App\Rules\NoUrl;
 use App\Services\ImageProcessor;
 use App\Support\ConsentLogger;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -19,6 +20,8 @@ class Profile extends Component
     public string $first_name = '';
 
     public string $last_name = '';
+
+    public string $nickname = '';
 
     public ?string $birth_date = null;
 
@@ -45,6 +48,7 @@ class Profile extends Component
         $this->accept_marketing = $user->marketing_consent_at !== null;
         $this->first_name = (string) $user->first_name;
         $this->last_name = (string) $user->last_name;
+        $this->nickname = (string) $user->nickname;
         $this->birth_day = (string) $user->birth_date?->day;
         $this->birth_month = (string) $user->birth_date?->month;
         $this->birth_year = (string) $user->birth_date?->year;
@@ -64,12 +68,14 @@ class Profile extends Component
         $data = $this->validate([
             'first_name' => ['nullable', 'string', 'max:100', new NoUrl],
             'last_name' => ['nullable', 'string', 'max:100', new NoUrl],
+            'nickname' => ['nullable', 'string', 'max:50', new NoUrl, Rule::unique('users', 'nickname')->ignore(auth()->id())],
             'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.now()->subYears(10)->toDateString(), 'after_or_equal:'.now()->subYears(110)->toDateString()],
             'weight' => ['nullable', 'numeric', 'between:20,300'],
             'strava_url' => ['nullable', 'url:https', 'max:255', 'regex:~^https://((www\.)?strava\.com|strava\.app\.link)/~i'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:~^\+?[0-9 ./-]{6,30}$~'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.ImageProcessor::MAX_SIZE_KB],
         ], [
+            'nickname.unique' => __('Questo nickname è già in uso: scegline un altro.'),
             'strava_url.regex' => __('Inserisci un link del tuo profilo Strava (https://www.strava.com/… o https://strava.app.link/…).'),
             'birth_date.*' => __('Inserisci una data di nascita valida (età tra 10 e 110 anni).'),
             'phone.regex' => __('Inserisci un numero di telefono valido.'),
@@ -82,6 +88,7 @@ class Profile extends Component
         $fields = [
             'first_name' => $first ?: null,
             'last_name' => $last ?: null,
+            'nickname' => trim($data['nickname'] ?? '') ?: null,
             'birth_date' => $data['birth_date'] ?? null,
             'weight' => $data['weight'] ?? null,
             'strava_url' => $data['strava_url'] ?: null,

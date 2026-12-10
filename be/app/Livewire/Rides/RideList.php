@@ -25,14 +25,14 @@ class RideList extends Component
             return;
         }
 
-        $ride->participants()->toggle($user->id);
+        $ride->toggleParticipation($user);
     }
 
     public function render()
     {
         abort_unless(auth()->check(), 403);
 
-        $query = Ride::withCount(['comments', 'photos'])->with(['organizer:id,name', 'participants:id,name']);
+        $query = Ride::withCount(['comments', 'photos'])->with(['organizer:id,name,nickname', 'participants:id,name,nickname']);
 
         return view('livewire.rides.ride-list', [
             'rides' => ($this->history ? $query->where('ends_at', '<=', now()) : $query->where('ends_at', '>', now()))

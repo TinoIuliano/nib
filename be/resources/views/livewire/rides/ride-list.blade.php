@@ -25,7 +25,7 @@
                     <strong>{{ $ride->starts_at->translatedFormat('l j F Y, H:i') }}</strong>
                     – {{ $ride->ends_at->isSameDay($ride->starts_at) ? $ride->ends_at->format('H:i') : $ride->ends_at->translatedFormat('j F Y, H:i') }}
                 </p>
-                <p class="ride-organizer-line text-sm"><x-icona nome="persona" />{{ __('Organizzato da') }} <strong class="ride-organizer">{{ $ride->organizer->name }}</strong></p>
+                <p class="ride-organizer-line text-sm"><x-icona nome="persona" />{{ __('Organizzato da') }} <strong class="ride-organizer">{{ $ride->organizer->publicName() }}</strong></p>
 
                 @if ($ride->description)
                     <p class="mt-3 whitespace-pre-line">{{ $ride->description }}</p>
@@ -40,7 +40,7 @@
                     @else
                         <ul class="mt-1 flex flex-wrap gap-2 text-sm">
                             @foreach ($ride->participants as $participant)
-                                <li class="ride-chip">{{ $participant->name }}</li>
+                                <li class="ride-chip">{{ $participant->publicName() }}</li>
                             @endforeach
                         </ul>
                     @endif

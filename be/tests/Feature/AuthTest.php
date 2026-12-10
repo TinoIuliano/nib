@@ -107,6 +107,22 @@ class AuthTest extends TestCase
             ->assertHasErrors(['first_name', 'birth_date', 'weight', 'strava_url', 'phone']);
     }
 
+    public function test_nickname_del_profilo_e_univoco(): void
+    {
+        User::factory()->create(['nickname' => 'Lucky']);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)->test(Profile::class)
+            ->set('nickname', 'Lucky')
+            ->call('save')
+            ->assertHasErrors(['nickname'])
+            ->set('nickname', 'Speedy')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Speedy', $user->refresh()->nickname);
+    }
+
     public function test_foto_profilo_e_sostituita_e_rimossa(): void
     {
         Storage::fake('public');

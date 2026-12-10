@@ -104,7 +104,7 @@ class RideComments extends Component
 
     public function render()
     {
-        $all = $this->ride->comments()->with('author:id,name')->oldest()->get();
+        $all = $this->ride->comments()->with('author:id,name,nickname')->oldest()->get();
         $byParent = $all->groupBy('parent_id');
 
         return view('livewire.rides.ride-comments', [

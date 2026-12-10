@@ -1,7 +1,7 @@
 @props(['member', 'full' => true, 'ruolo' => null, 'strava' => null])
 
 @php
-    $fullName = $member->displayName();
+    $fullName = $member->nickname ?: $member->displayName();
     $mostraStrava = $strava ?? $full;
 @endphp
 <li {{ $attributes->class(['team-card']) }}>
@@ -17,8 +17,8 @@
         <p class="team-role">{{ $ruolo }}</p>
     @endif
     @if ($full)
+        <p class="team-email"><a href="mailto:{{ $member->email }}">{{ $member->email }}</a></p>
         <dl>
-            <div><dt>{{ __('Email') }}</dt><dd><a href="mailto:{{ $member->email }}">{{ $member->email }}</a></dd></div>
             @if ($member->phone)
                 <div><dt>{{ __('Telefono') }}</dt><dd><a href="tel:{{ preg_replace('/[^\d+]/', '', $member->phone) }}">{{ $member->phone }}</a></dd></div>
             @endif

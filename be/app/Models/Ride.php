@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Difficulty;
 use App\Models\Concerns\RecordsAdminActions;
+use App\Notifications\RideParticipantJoined;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +46,22 @@ class Ride extends Model
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps()->orderByPivot('created_at');
+    }
+
+    // Iscrive o toglie il socio; all'iscrizione avvisa l'organizzatore. Un errore di invio non blocca l'iscrizione
+    public function toggleParticipation(User $user): void
+    {
+        $changes = $this->participants()->toggle($user->id);
+
+        if ($changes['attached'] === []) {
+            return;
+        }
+
+        try {
+            $this->organizer->notify(new RideParticipantJoined($this, $user));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function comments(): HasMany

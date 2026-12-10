@@ -37,6 +37,12 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn (): string => Blade::render('<a href="{{ url(\'/\') }}" class="fi-link admin-back-link" title="Torna al sito" aria-label="Torna al sito">←<span class="admin-back-link-text">&nbsp;Torna al sito</span></a>'),
             )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => request()->is('admin/meeting-points/*')
+                    ? Blade::render('@vite(\'resources/js/admin-map.js\')')
+                    : '',
+            )
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
                 'primary' => Color::Amber,

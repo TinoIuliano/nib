@@ -3,8 +3,12 @@
 namespace App\Livewire\Rides;
 
 use App\Enums\Difficulty;
+use App\Models\MeetingPoint;
 use App\Models\Ride;
+use App\Models\User;
+use App\Notifications\NewRideCreated;
 use App\Rules\NoUrl;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -26,6 +30,8 @@ class CreateRide extends Component
 
     public ?float $meeting_lng = null;
 
+    public string $meeting_point_id = '';
+
     public ?Ride $ride = null;
 
     public function mount(?Ride $ride = null): void
@@ -44,6 +50,20 @@ class CreateRide extends Component
         $this->description = $ride->description ?? '';
         $this->meeting_lat = (float) $ride->meeting_lat;
         $this->meeting_lng = (float) $ride->meeting_lng;
+    }
+
+    // Scegliendo un punto predefinito si valorizzano le coordinate e la mappa si sposta sul punto
+    public function updatedMeetingPointId(string $value): void
+    {
+        $point = $value === '' ? null : MeetingPoint::visible()->find($value);
+
+        if (! $point) {
+            return;
+        }
+
+        $this->meeting_lat = $point->lat;
+        $this->meeting_lng = $point->lng;
+        $this->dispatch('meeting-point-selected', lat: $point->lat, lng: $point->lng);
     }
 
     protected function rules(): array
@@ -99,7 +119,14 @@ class CreateRide extends Component
             return $this->redirectRoute('rides.show', $this->ride);
         }
 
-        auth()->user()->organizedRides()->create($data);
+        $ride = auth()->user()->organizedRides()->create($data);
+
+        // Un errore di invio non deve impedire la creazione del giro
+        try {
+            Notification::send(User::active()->whereKeyNot(auth()->id())->get(), new NewRideCreated($ride));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         session()->flash('status', __('Giro creato: lo trovi nella home.'));
 
@@ -108,7 +135,10 @@ class CreateRide extends Component
 
     public function render()
     {
-        return view('livewire.rides.create-ride', ['difficulties' => Difficulty::cases()])
+        return view('livewire.rides.create-ride', [
+            'difficulties' => Difficulty::cases(),
+            'meetingPoints' => MeetingPoint::visible()->get(['id', 'name', 'description']),
+        ])
             ->title($this->ride ? __('Modifica il giro') : __('Crea un giro'));
     }
 }

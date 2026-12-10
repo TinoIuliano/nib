@@ -44,8 +44,17 @@
 
             <div>
                 <span class="mb-1 block text-sm font-medium">{{ __('Punto di incontro') }} *</span>
-                <p class="mb-2 text-sm text-stone-600">{{ __('Puoi cercare un indirizzo per avvicinarti, poi tocca la mappa per posizionare il punto di incontro; puoi spostarlo toccando un altro punto.') }}</p>
-                <div wire:ignore x-data="rideMap($wire)">
+                <p class="mb-2 text-sm text-stone-600">{{ $meetingPoints->isNotEmpty() ? __('Scegli uno dei punti di incontro più usati oppure, se serve un altro luogo, cercalo e posizionalo sulla mappa.') : __('Puoi cercare un indirizzo per avvicinarti, poi tocca la mappa per posizionare il punto di incontro; puoi spostarlo toccando un altro punto.') }}</p>
+                @if ($meetingPoints->isNotEmpty())
+                    <label for="meeting_point_id" class="sr-only">{{ __('Punti di incontro predefiniti') }}</label>
+                    <select id="meeting_point_id" wire:model.live="meeting_point_id" class="mb-3 w-full rounded border border-stone-300 px-3 py-2">
+                        <option value="">{{ __('Altro punto: lo scelgo sulla mappa') }}</option>
+                        @foreach ($meetingPoints as $point)
+                            <option value="{{ $point->id }}">{{ $point->name }}{{ $point->description ? ' - '.$point->description : '' }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <div wire:ignore x-data="rideMap($wire)" @meeting-point-selected.window="goTo($event.detail)">
                     <div class="ride-search">
                         <input type="search" x-model="query" @keydown.enter.prevent="search()" placeholder="{{ __('Cerca un indirizzo (es. Via Caracciolo, Napoli)') }}" aria-label="{{ __('Cerca un indirizzo') }}" class="w-full rounded border border-stone-300 px-3 py-2">
                         <button type="button" @click="search()" :disabled="searching" class="button-primary">{{ __('Cerca') }}</button>

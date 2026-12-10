@@ -54,7 +54,7 @@ class RideDetail extends Component
             return;
         }
 
-        $this->ride->participants()->toggle($user->id);
+        $this->ride->toggleParticipation($user);
     }
 
     // Con un nuovo organizzatore il giro resta attivo; senza, viene eliminato fisicamente (i partecipanti vanno via in cascata)
@@ -88,7 +88,7 @@ class RideDetail extends Component
 
     public function render()
     {
-        $this->ride->load(['organizer:id,name', 'participants:id,name']);
+        $this->ride->load(['organizer:id,name,nickname', 'participants:id,name,nickname']);
 
         $me = auth()->user();
         $canEdit = $me->canEditRide($this->ride);
@@ -97,7 +97,7 @@ class RideDetail extends Component
         $candidates = collect();
 
         if ($canEdit || $canDelete) {
-            $candidates = User::whereNotNull('approved_at')->whereKeyNot($this->ride->user_id)->orderBy('name')->get(['id', 'name']);
+            $candidates = User::whereNotNull('approved_at')->whereKeyNot($this->ride->user_id)->orderBy('name')->get(['id', 'name', 'nickname']);
         }
 
         $participantIds = $this->ride->participants->pluck('id');
