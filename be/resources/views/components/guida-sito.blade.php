@@ -6,8 +6,8 @@
     $zona = request()->routeIs('account.home') ? 'area' : (request()->routeIs('home') ? 'home' : 'sito');
     $paginaSteps = match ($zona) {
         'area' => [
-            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro sulla mappa.')),
-            $passo('btn-profilo', __('Modifica profilo'), __('Aggiungi nome, cognome, foto profilo, età, peso, profilo Strava e telefono: sono tutti dati facoltativi.')),
+            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro scelto tra quelli predefiniti o sulla mappa. Tutti i soci riceveranno una mail.')),
+            $passo('btn-profilo', __('Modifica profilo'), __('Aggiungi nome, cognome, nickname, foto profilo, età, peso, profilo Strava e telefono: sono tutti dati facoltativi. Il nickname, se c\'è, viene mostrato al posto del nome.')),
             $passo('btn-vedi-giri', __('Vedi Giri'), __('Torna all\'elenco dei giri in programma, dove puoi partecipare.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ],
