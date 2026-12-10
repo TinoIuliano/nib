@@ -43,7 +43,7 @@
             <p wire:loading wire:target="uploads,save" class="text-sm">{{ __('Caricamento in corso…') }}</p>
             @error('uploads') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             @error('uploads.*') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
-            <p class="text-xs text-stone-600">{{ __('JPG, PNG o WebP, fino a 5 MB ciascuna (vengono ridimensionate e convertite in WebP).') }}</p>
+            <p class="text-xs text-stone-600">{{ __('JPG, PNG o WebP, fino a 10 MB ciascuna (vengono ridimensionate e convertite in WebP).') }}</p>
         </div>
     @endif
 </div>

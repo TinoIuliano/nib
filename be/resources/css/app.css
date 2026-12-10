@@ -319,9 +319,9 @@
         }
     }
 
-    /* Stessa pulsazione sul logo centrale, sincronizzata con quella del menu */
+    /* Stessa pulsazione sul logo centrale, più intensa, per soli 10 secondi (4 cicli da 2,5 s): poi resta l'immagine ferma */
     .home-logo.is-hint {
-        animation: logo-hint 2.4s ease-in-out infinite;
+        animation: logo-hint 2.5s ease-in-out 4;
     }
 
     @keyframes logo-hint {
@@ -330,8 +330,8 @@
             transform: scale(1);
         }
         50% {
-            filter: drop-shadow(0 0 10px color-mix(in srgb, var(--primary) 55%, transparent));
-            transform: scale(1.03);
+            filter: drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 90%, transparent));
+            transform: scale(1.06);
         }
     }
 
@@ -1012,6 +1012,103 @@
         margin-top: 0.15rem;
         color: var(--muted);
         font-size: 0.8rem;
+    }
+
+    /* Sponsor: loghi attenuati, quello sotto il mouse (o il focus) si illumina */
+    .sponsor-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .sponsor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        gap: 1rem;
+        width: 100%;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Tessere scure in penombra: il logo è spento e in grigio, al passaggio si accende con i colori originali su un bagliore soffuso */
+    .sponsor-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 10rem;
+        padding: 1.25rem;
+        border: 1px solid #3a475a;
+        border-radius: 1rem;
+        background: #232c3a;
+        transition: background 0.35s, border-color 0.35s, box-shadow 0.35s, transform 0.35s;
+    }
+
+    /* Il sottile contorno chiaro mantiene leggibili anche i loghi scuri sul fondo scuro */
+    .sponsor-logo img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: grayscale(1) brightness(0.95) drop-shadow(0 0 1px rgb(255 255 255 / 0.85)) drop-shadow(0 0 5px rgb(255 255 255 / 0.25));
+        opacity: 0.9;
+        transition: filter 0.35s, opacity 0.35s;
+    }
+
+    .sponsor-logo:hover,
+    .sponsor-logo:focus-visible {
+        border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+        background: radial-gradient(ellipse at center, #526079 0%, #323d51 60%, #232c3a 100%);
+        box-shadow: 0 6px 22px rgb(0 0 0 / 0.3), 0 0 16px color-mix(in srgb, var(--primary) 30%, transparent);
+        transform: translateY(-2px);
+    }
+
+    .sponsor-logo:hover img,
+    .sponsor-logo:focus-visible img {
+        filter: none;
+        opacity: 1;
+    }
+
+    .sponsor-more {
+        color: var(--intro-title);
+        font-weight: 600;
+    }
+
+    .sponsor-more:hover,
+    .sponsor-more:focus-visible {
+        text-decoration: underline;
+    }
+
+    @media (hover: none) {
+        /* Senza mouse non c'è il passaggio: i loghi si accendono a turno da soli, e al tocco restano accesi */
+        .sponsor-logo { animation: sponsor-turn 8s ease-in-out infinite; }
+        li:nth-child(5n+2) > .sponsor-logo { animation-delay: 1.6s; }
+        li:nth-child(5n+3) > .sponsor-logo { animation-delay: 3.2s; }
+        li:nth-child(5n+4) > .sponsor-logo { animation-delay: 4.8s; }
+        li:nth-child(5n+5) > .sponsor-logo { animation-delay: 6.4s; }
+        .sponsor-logo img { animation: sponsor-turn-img 8s ease-in-out infinite; animation-delay: inherit; }
+        .sponsor-logo:active { animation: none; }
+        .sponsor-logo:active img { animation: none; }
+    }
+
+    @keyframes sponsor-turn {
+        0%, 25%, 100% { background: #232c3a; border-color: #3a475a; box-shadow: none; }
+        8%, 17% {
+            background: radial-gradient(ellipse at center, #526079 0%, #323d51 60%, #232c3a 100%);
+            border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+            box-shadow: 0 6px 22px rgb(0 0 0 / 0.3), 0 0 16px color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+    }
+
+    @keyframes sponsor-turn-img {
+        8%, 17% { filter: none; opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sponsor-logo,
+        .sponsor-logo img { transition: none; animation: none !important; }
+        .sponsor-logo:hover,
+        .sponsor-logo:focus-visible { transform: none; }
     }
 
     /* Guida al sito: invito e tour a passi */

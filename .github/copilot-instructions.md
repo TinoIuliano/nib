@@ -42,6 +42,7 @@ Tutte le risposte, spiegazioni, commenti nel codice generato, la documentazione 
 ## Sicurezza e buone pratiche
 - Non inserire mai credenziali, segreti o stringhe di connessione in chiaro nel codice: usa file di configurazione esclusi dal versionamento.
 - Validare sempre gli input lato backend, anche se già validati lato frontend.
+- **Immagini**: in qualsiasi punto del sito (frontend e pannello admin) le immagini caricate devono passare sempre da `App\Services\ImageProcessor` (validazione del contenuto, ridimensionamento, WebP senza EXIF, varianti) e usare il limite `ImageProcessor::MAX_SIZE_KB` (10 MB, applicato solo all'upload perché l'originale non viene conservato). Eliminando il record va eliminata anche l'immagine con `ImageProcessor::delete()`.
 
 ## Conformità legale
 - Per ogni implementazione prestare la massima attenzione agli aspetti legali (GDPR, Codice Privacy, ePrivacy e cookie, D.Lgs. 70/2003, Digital Services Act, Codice del Consumo, diritto d'autore) e mantenere sempre il sito in regola con le leggi italiane ed europee vigenti.

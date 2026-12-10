@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Models\Page;
+use App\Services\ImageProcessor;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -10,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class PageForm
 {
@@ -64,7 +66,8 @@ class PageForm
                             ->disk('public')
                             ->directory('pages')
                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                            ->maxSize(5120)
+                            ->maxSize(ImageProcessor::MAX_SIZE_KB)
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file) => app(ImageProcessor::class)->store($file, 'pages'))
                             ->required(),
                     ]),                RichEditor::make('content')
                     ->label('Contenuto')

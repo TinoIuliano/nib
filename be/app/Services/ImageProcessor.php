@@ -10,7 +10,7 @@ use InvalidArgumentException;
 
 class ImageProcessor
 {
-    public const MAX_SIZE_KB = 5120;
+    public const MAX_SIZE_KB = 10240;
 
     private const MAX_SIDE = 2000;
 

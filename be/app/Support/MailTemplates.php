@@ -25,6 +25,10 @@ class MailTemplates
         'minuti' => ['Minuti di validità del link', '60'],
         'utente' => ['Nome del nuovo iscritto', 'Luca Bianchi'],
         'email' => ['Email del nuovo iscritto', 'luca.bianchi@example.com'],
+        'nome_mittente' => ['Nome di chi scrive dal modulo Contattaci', 'Anna Verdi'],
+        'email_mittente' => ['Email di chi scrive dal modulo Contattaci', 'anna.verdi@example.com'],
+        'oggetto' => ['Oggetto scelto nel modulo Contattaci', 'Voglio diventare sponsor'],
+        'messaggio' => ['Testo del messaggio inviato dal modulo Contattaci', 'Buongiorno, vorrei avere informazioni.'],
     ];
 
     /** @return array<string, array{label: string, placeholders: list<string>, subject: string, body: string, action_label: ?string}> */
@@ -58,6 +62,13 @@ class MailTemplates
                 'subject' => 'Nuovo iscritto da approvare: {utente}',
                 'body' => '<p>Ciao {nome},</p><p>{utente} ({email}) ha verificato il suo indirizzo email su {app} e attende la tua approvazione.</p>',
                 'action_label' => 'Apri la scheda utente',
+            ],
+            'contact_form' => [
+                'label' => 'Messaggio dal modulo Contattaci (alla redazione)',
+                'placeholders' => ['app', 'nome_mittente', 'email_mittente', 'oggetto', 'messaggio'],
+                'subject' => 'Contattaci: {oggetto}',
+                'body' => '<p>{nome_mittente} ({email_mittente}) ha scritto dal modulo Contattaci di {app}.</p><p><strong>Oggetto:</strong> {oggetto}</p><p style="white-space: pre-line">{messaggio}</p><p>Rispondendo a questa mail la risposta arriva direttamente a chi ha scritto.</p>',
+                'action_label' => null,
             ],
         ];
     }
@@ -140,6 +151,17 @@ class MailTemplates
         ]);
 
         return ['subject' => $subject, 'html' => $html];
+    }
+
+    /**
+     * Testo del template (con eventuali modifiche dell'admin) già compilato con i valori.
+     *
+     * @param  array<string, scalar|null>  $vars
+     * @return array{subject: string, html: string}
+     */
+    public static function render(string $key, array $vars, ?string $url = null): array
+    {
+        return self::renderTemplate(self::resolve($key), $vars, $url);
     }
 
     public static function message(string $key, array $vars, ?string $url = null): MailMessage

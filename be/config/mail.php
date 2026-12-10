@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Destinatario dei messaggi del modulo «Contattaci»
+    'contact_address' => env('MAIL_CONTACT_ADDRESS', 'info@napoliinbike.it'),
+
 ];

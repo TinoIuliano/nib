@@ -75,7 +75,7 @@ class RidePhotoTest extends TestCase
             ->assertHasErrors(['uploads.0']);
 
         Livewire::actingAs($organizer)->test(RidePhotos::class, ['ride' => $ride])
-            ->set('uploads', [UploadedFile::fake()->image('grande.jpg')->size(9000)])
+            ->set('uploads', [UploadedFile::fake()->image('grande.jpg')->size(11000)])
             ->call('save')
             ->assertHasErrors(['uploads.0']);
 

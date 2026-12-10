@@ -151,7 +151,7 @@ Rollback: ricaricare il backup (codice dal backup, DB reimportato dal file espor
 
 - Migrazioni da consegnare anche come SQL: `2026_12_05_180000_create_news_feeds_table` e `2026_12_05_190000_add_login_required_and_calendar_pages` (colonna `pages.login_required`, pagina Gare, route di Eventi). Non ricreare `public_html/robots.txt` (è dinamico).
 
-- Migrazione da consegnare anche come SQL: `2026_12_05_200000_create_ride_photos_table` (foto dei giri). Verificare i limiti di upload PHP (>= 5 MB, estensione GD con WebP) e che `public_html/storage` sia scrivibile.
+- Migrazione da consegnare anche come SQL: `2026_12_05_200000_create_ride_photos_table` (foto dei giri). Verificare i limiti di upload PHP (>= 10 MB, estensione GD con WebP) e che `public_html/storage` sia scrivibile.
 
 - Migrazione da consegnare anche come SQL: `2026_12_05_210000_add_profile_fields_to_users_table` (campi profilo in `users`).
 - Migrazione da consegnare anche come SQL: `2026_12_05_220000_add_societa_description` (UPDATE del testo della pagina Società in `pages.content`, solo se vuoto; in alternativa incollare il testo dal pannello admin).

@@ -131,7 +131,7 @@
                 <button type="button" class="underline" data-guide-open hidden>{{ __('Guida al sito') }}</button>
             </nav>
             Copyright &copy; {{ date('Y') }} {{ config('app.name') }} | {{ __('Tutti i diritti riservati.') }}
-            <br><a href="mailto:info@napoliinbike.it" class="underline">info@napoliinbike.it</a>
+            <br><a href="{{ route('contact.show') }}" class="underline">{{ __('Contattaci') }}</a> · <a href="mailto:info@napoliinbike.it" class="underline">info@napoliinbike.it</a>
             <x-social-links class="mt-3" />
         </div>
     </footer>

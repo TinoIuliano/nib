@@ -24,6 +24,8 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 // Calendari pubblici, visibili anche senza login
 Route::view('/eventi', 'calendar.events')->name('events.index');
 Route::view('/gare', 'calendar.races')->name('races.index');
+Route::view('/sponsor', 'sponsors.index')->name('sponsors.index');
+Route::get('/contattaci', \App\Livewire\ContactForm::class)->name('contact.show');
 
 Route::get('/admin/documenti/{slug}/stampa', AdminDocumentPrintController::class)
     ->middleware(['auth', 'role:admin'])

@@ -28,4 +28,5 @@
     @endauth
 
     <x-news-ciclismo />
+    <x-sponsor-box />
 </x-layouts.app>
