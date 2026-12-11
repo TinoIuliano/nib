@@ -125,5 +125,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/storico-giri', 'rides.history')->name('rides.history');
     Route::get('/area-personale/nuovo-giro', CreateRide::class)->name('rides.create');
     Route::get('/giri/{ride}/modifica', CreateRide::class)->name('rides.edit');
-    Route::get('/giri/{ride}', RideDetail::class)->name('rides.show');
 });
+
+// Pagina del giro: gli ospiti vedono solo l'anteprima di condivisione (non indicizzabile), poi il login
+Route::get('/giri/{ride}', RideDetail::class)
+    ->middleware([\App\Http\Middleware\RideSharePreview::class, 'auth', 'verified'])
+    ->whereNumber('ride')
+    ->name('rides.show');
+Route::get('/giri/{ride}/anteprima.jpg', \App\Http\Controllers\RidePreviewController::class)
+    ->middleware('throttle:60,1')
+    ->whereNumber('ride')
+    ->name('rides.preview');

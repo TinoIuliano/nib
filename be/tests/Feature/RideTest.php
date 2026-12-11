@@ -95,7 +95,14 @@ class RideTest extends TestCase
     {
         $ride = $this->giro(User::factory()->create(['name' => 'Luca Bianchi']));
 
-        $this->get(route('rides.show', $ride))->assertRedirect(route('login'));
+        $this->get(route('rides.show', $ride))
+            ->assertOk()
+            ->assertSee($ride->name)
+            ->assertDontSee('Luca Bianchi')
+            ->assertSee('property="og:image" content="'.route('rides.preview', $ride), false)
+            ->assertSee('summary_large_image', false)
+            ->assertSee('noindex', false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $this->actingAs(User::factory()->create())
             ->get(route('rides.show', $ride))
@@ -103,6 +110,33 @@ class RideTest extends TestCase
             ->assertSee('Luca Bianchi')
             ->assertSee('ride-organizer', false)
             ->assertSee('ridePreview(40.83, 14.25)', false);
+    }
+
+    public function test_anteprima_giro_genera_la_mappa_del_punto_di_incontro_e_la_mette_in_cache(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $tile = imagecreatetruecolor(256, 256);
+        ob_start();
+        imagepng($tile);
+        \Illuminate\Support\Facades\Http::fake(['tile.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::response(ob_get_clean())]);
+
+        $ride = $this->giro(User::factory()->create());
+
+        $this->get(route('rides.preview', $ride))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg')
+            ->assertHeader('X-Robots-Tag', 'noindex');
+
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists('ride-previews/'.$ride->id.'-'.app(\App\Services\RideMapPreview::class)->version($ride).'.jpg');
+    }
+
+    public function test_anteprima_giro_senza_tile_ripiega_sul_logo(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Http::fake(['tile.openstreetmap.org/*' => \Illuminate\Support\Facades\Http::response('', 500)]);
+
+        $this->get(route('rides.preview', $this->giro(User::factory()->create())))
+            ->assertRedirect(asset('images/og-default.png'));
     }
 
     public function test_dettaglio_giro_usa_il_nickname_dell_organizzatore(): void

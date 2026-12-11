@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', ModalitaManutenzione::class);
         $middleware->appendToGroup('web', BloccaUtentiNonAttivi::class);
+        // Deve girare prima di 'auth', altrimenti gli ospiti verrebbero reindirizzati al login prima dell'anteprima
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\RideSharePreview::class);
         $middleware->redirectUsersTo('/area-personale');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

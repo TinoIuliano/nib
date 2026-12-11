@@ -24,7 +24,10 @@ class Ride extends Model
     protected static function booted(): void
     {
         // Le righe spariscono in cascata dal database: i file vanno eliminati prima
-        static::deleting(fn (self $ride) => $ride->photos->each->delete());
+        static::deleting(function (self $ride) {
+            $ride->photos->each->delete();
+            app(\App\Services\RideMapPreview::class)->delete($ride);
+        });
     }
 
     protected function casts(): array

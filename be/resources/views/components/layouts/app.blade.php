@@ -27,8 +27,11 @@
     <meta property="og:title" content="{{ isset($title) ? $title : config('app.name') }}">
     <meta property="og:description" content="{{ $description ?? __(':app: il sito per chi ama pedalare a Napoli.', ['app' => config('app.name')]) }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
-    <meta property="og:image" content="{{ asset('images/logo.png') }}">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="{{ $ogImage ?? asset('images/og-default.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ isset($ogImage) ? __('Mappa del punto di incontro del giro') : config('app.name') }}">
+    <meta name="twitter:card" content="summary_large_image">
     @if ($noindexPage)
         <meta name="robots" content="noindex, follow">
     @endif
