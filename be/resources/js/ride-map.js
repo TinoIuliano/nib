@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { bloccaMappaSuTouch } from './map-touch';
 
 // Napoli e provincia
 const NAPOLI = [40.86, 14.4];
@@ -29,13 +30,19 @@ window.rideMap = ($wire) => ({
         if (hasPoint) {
             this.marker = L.marker([lat, lng], { icon }).addTo(this.map);
         }
+        let bloccata = () => false;
         this.map.on('click', (event) => {
+            // Su touch il primo tap sblocca soltanto la mappa
+            if (bloccata()) {
+                return;
+            }
             this.place(event.latlng);
             // Un punto scelto a mano sulla mappa non è più quello predefinito selezionato
             if ($wire.meeting_point_id) {
                 $wire.set('meeting_point_id', '', false);
             }
         });
+        bloccata = bloccaMappaSuTouch(this.map, this.$refs.map);
     },
 
     place(latlng) {
@@ -109,7 +116,14 @@ window.adminPointMap = ($wire) => ({
         this.map = L.map(this.$refs.map).setView(NAPOLI, ZOOM_PROVINCIA);
         tiles().addTo(this.map);
         this.syncFromFields(true);
-        this.map.on('click', (event) => this.place(event.latlng));
+        let bloccata = () => false;
+        // Su touch il primo tap sblocca soltanto la mappa
+        this.map.on('click', (event) => {
+            if (!bloccata()) {
+                this.place(event.latlng);
+            }
+        });
+        bloccata = bloccaMappaSuTouch(this.map, this.$refs.map);
         // Se le coordinate vengono digitate a mano, il segnaposto le segue
         $wire.$watch('data.lat', () => this.syncFromFields(false));
         $wire.$watch('data.lng', () => this.syncFromFields(false));
@@ -187,5 +201,6 @@ window.ridePreview = (lat, lng) => ({
         const map = L.map(this.$el, { scrollWheelZoom: false }).setView([lat, lng], 15);
         tiles().addTo(map);
         L.marker([lat, lng], { icon, interactive: false }).addTo(map);
+        bloccaMappaSuTouch(map, this.$el);
     },
 });
