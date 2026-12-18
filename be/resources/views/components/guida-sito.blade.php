@@ -15,7 +15,7 @@
         ],
         'home' => auth()->check() ? [
             $passo('home-box', __('I tuoi accessi rapidi'), __('Crea Giro, Prossimi Giri, Storico Giri e Area Personale sono sempre a portata di mano.')),
-            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro scelto tra quelli predefiniti o sulla mappa. Tutti i soci riceveranno una mail.')),
+            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro, reale o virtuale. Reale: nome, data e orario, difficoltà, punto di incontro (tra quelli predefiniti o sulla mappa) ed eventuale traccia GPX. Virtuale: nome, piattaforma (MyWhoosh, Zwift, Rouvy…), data e orario ed eventuale link. Tutti i soci riceveranno una mail.')),
             $passo('btn-vedi-giri', __('Prossimi Giri'), __('Vai all\'elenco dei giri in programma, dove puoi partecipare.')),
             $passo('btn-storico', __('Storico Giri'), __('Rivedi i giri già conclusi.')),
             $passo('btn-area-personale', __('Area Personale'), __('Il tuo spazio riservato: modifica il profilo, scopri la tessera socio e scarica i tuoi dati.')),
