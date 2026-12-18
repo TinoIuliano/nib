@@ -28,6 +28,10 @@ class RideMapPreview
 
     public function path(Ride $ride): ?string
     {
+        if ($ride->meeting_lat === null) {
+            return null;
+        }
+
         $disk = Storage::disk(self::DISK);
         $path = $this->relativePath($ride);
 

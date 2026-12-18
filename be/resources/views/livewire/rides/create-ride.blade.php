@@ -6,6 +6,15 @@
 
     <div class="content-panel">
         <form wire:submit="save" class="space-y-4" novalidate>
+            <fieldset>
+                <legend class="mb-1 block text-sm font-medium">{{ __('Tipo di giro') }} *</legend>
+                <div class="ride-type-switch">
+                    <label><input type="radio" wire:model.live="type" value="reale" class="sr-only"><span>{{ __('Reale') }}</span></label>
+                    <label><input type="radio" wire:model.live="type" value="virtuale" class="sr-only"><span class="is-virtual">{{ __('Virtuale') }}</span></label>
+                </div>
+                @error('type') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </fieldset>
+
             <div>
                 <label for="name" class="mb-1 block text-sm font-medium">{{ __('Nome del giro') }} *</label>
                 <input id="name" type="text" wire:model="name" maxlength="255" class="w-full rounded border border-stone-300 px-3 py-2">
@@ -42,6 +51,27 @@
                 @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
+            @if ($type === 'virtuale')
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="virtual_platform" class="mb-1 block text-sm font-medium">{{ __('Piattaforma') }} *</label>
+                        <select id="virtual_platform" wire:model="virtual_platform" class="w-full rounded border border-stone-300 px-3 py-2">
+                            <option value="">{{ __('Seleziona…') }}</option>
+                            @foreach ($platforms as $platform)
+                                <option value="{{ $platform->value }}">{{ $platform->label() }}</option>
+                            @endforeach
+                        </select>
+                        @error('virtual_platform') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="virtual_link" class="mb-1 block text-sm font-medium">{{ __('Link all\'evento o al gruppo (facoltativo)') }}</label>
+                        <input id="virtual_link" type="url" wire:model="virtual_link" maxlength="255" placeholder="https://" class="w-full rounded border border-stone-300 px-3 py-2">
+                        @error('virtual_link') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            @endif
+
+            @if ($type === 'reale')
             <div>
                 <span class="mb-1 block text-sm font-medium">{{ __('Punto di incontro') }} *</span>
                 <p class="mb-2 text-sm text-stone-600">{{ $meetingPoints->isNotEmpty() ? __('Scegli uno dei punti di incontro più usati oppure, se serve un altro luogo, cercalo e posizionalo sulla mappa.') : __('Puoi cercare un indirizzo per avvicinarti, poi tocca la mappa per posizionare il punto di incontro; puoi spostarlo toccando un altro punto.') }}</p>
@@ -54,7 +84,7 @@
                         @endforeach
                     </select>
                 @endif
-                <div wire:ignore x-data="rideMap($wire)" @meeting-point-selected.window="goTo($event.detail)">
+                <div wire:ignore x-data="rideMap($wire)" @meeting-point-selected.window="goTo($event.detail)" @route-updated.window="drawRoute($event.detail.points)">
                     <div class="ride-search">
                         <input type="search" x-model="query" @keydown.enter.prevent="search()" placeholder="{{ __('Cerca un indirizzo (es. Via Caracciolo, Napoli)') }}" aria-label="{{ __('Cerca un indirizzo') }}" class="w-full rounded border border-stone-300 px-3 py-2">
                         <button type="button" @click="search()" :disabled="searching" class="button-primary"><x-icona nome="cerca" />{{ __('Cerca') }}</button>
@@ -70,9 +100,27 @@
                 @error('meeting_lat') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
+            <div>
+                <label for="gpx_track_id" class="mb-1 block font-semibold">{{ __('Traccia GPX (facoltativa)') }}</label>
+                @if ($tracks->isEmpty())
+                    <p class="text-sm">{{ __('Non hai ancora tracce.') }} <a href="{{ route('account.gpx-tracks') }}" class="underline">{{ __('Caricale nell\'Area Personale') }}</a>.</p>
+                @else
+                    <select id="gpx_track_id" wire:model.live="gpx_track_id" class="w-full rounded border border-stone-300 px-3 py-2">
+                        <option value="">{{ __('Nessuna traccia') }}</option>
+                        @foreach ($tracks as $track)
+                            <option value="{{ $track->id }}">{{ $track->name }} ({{ $track->distanceKm() }} km)</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-sm text-stone-600">{{ __('Il percorso scelto viene disegnato nella mappa del punto di incontro, qui sopra, e sarà visibile a chi apre il giro.') }} <a href="{{ route('account.gpx-tracks') }}" class="underline">{{ __('Gestisci le tue tracce') }}</a></p>
+                @endif
+                @error('gpx_track_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            @endif
+
             <div class="flex flex-col gap-3 sm:flex-row">
                 <button type="submit" class="button-primary button-success flex-1"><x-icona nome="registrati" />{{ $ride ? __('Salva le modifiche') : __('Crea il giro') }}</button>
-                <a href="{{ $ride ? route('rides.show', $ride) : route('account.home') }}" class="button-primary flex-1"><x-icona nome="annulla" />{{ __('Annulla') }}</a>
+                <a x-data href="{{ $ride ? route('rides.show', $ride) : route('account.home') }}" @click="if (document.referrer === $el.href) { $event.preventDefault(); history.back(); }" class="button-primary flex-1"><x-icona nome="annulla" />{{ __('Annulla') }}</a>
             </div>
         </form>
     </div>

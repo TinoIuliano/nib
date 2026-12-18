@@ -10,6 +10,9 @@
                     <a href="#titolo-giri" data-tour="btn-vedi-giri" class="button-primary w-full"><x-icona nome="avanti" />{{ __('Prossimi Giri') }}</a>
                     <a href="{{ route('rides.history') }}" data-tour="btn-storico" class="button-primary w-full"><x-icona nome="calendario" />{{ __('Storico Giri') }}</a>
                     <a href="{{ route('account.home') }}" data-tour="btn-area-personale" class="button-primary w-full"><x-icona nome="persona" />{{ __('Area Personale') }}</a>
+                    @if (auth()->user()->canManageCsiCards())
+                        <a href="{{ route('account.csi-cards') }}" data-tour="btn-tessere-csi" class="button-primary w-full"><x-icona nome="persone" />{{ __('Tessere CSI') }}</a>
+                    @endif
                     @if (auth()->user()->isAdmin())
                         <a href="{{ url('/admin') }}" class="button-primary w-full"><x-icona nome="impostazioni" />{{ __('Pannello Admin') }}</a>
                     @endif

@@ -121,6 +121,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/area-personale', 'account.home')->name('account.home');
     Route::get('/area-personale/profilo', Profile::class)->name('profile.edit');
     Route::view('/area-personale/tessera-socio', 'account.membership-card')->name('account.membership-card');
+    Route::get('/area-personale/tessera-socio/immagine/{card}', \App\Http\Controllers\CsiCardImageController::class)
+        ->whereNumber('card')->name('account.csi-card.image');
+    Route::get('/area-personale/tessere-csi', \App\Livewire\Account\CsiCards::class)->name('account.csi-cards');
+    Route::get('/area-personale/tracce-gpx', \App\Livewire\Account\GpxTracks::class)->name('account.gpx-tracks');
+    Route::get('/area-personale/tracce-gpx/{track}/scarica', [\App\Http\Controllers\GpxTrackDownloadController::class, 'track'])
+        ->middleware('throttle:30,1')->whereNumber('track')->name('gpx-tracks.download');
     Route::get('/area-personale/scarica-dati', \App\Http\Controllers\MemberDataExportController::class)
         ->middleware('throttle:3,10')->name('account.data-export');
     Route::view('/storico-giri', 'rides.history')->name('rides.history');
@@ -133,6 +139,10 @@ Route::get('/giri/{ride}', RideDetail::class)
     ->middleware([\App\Http\Middleware\RideSharePreview::class, 'auth', 'verified'])
     ->whereNumber('ride')
     ->name('rides.show');
+Route::get('/giri/{ride}/traccia.gpx', [\App\Http\Controllers\GpxTrackDownloadController::class, 'ride'])
+    ->middleware(['auth', 'verified', 'throttle:30,1'])
+    ->whereNumber('ride')
+    ->name('rides.gpx');
 Route::get('/giri/{ride}/anteprima.jpg', \App\Http\Controllers\RidePreviewController::class)
     ->middleware('throttle:60,1')
     ->whereNumber('ride')

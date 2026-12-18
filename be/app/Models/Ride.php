@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Difficulty;
+use App\Enums\VirtualPlatform;
 use App\Models\Concerns\RecordsAdminActions;
 use App\Notifications\RideParticipantJoined;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,10 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'starts_at', 'ends_at', 'difficulty', 'description', 'meeting_lat', 'meeting_lng'])]
+#[Fillable(['name', 'type', 'virtual_platform', 'virtual_link', 'starts_at', 'ends_at', 'difficulty', 'description', 'meeting_lat', 'meeting_lng', 'gpx_track_id'])]
 class Ride extends Model
 {
     use RecordsAdminActions;
+
+    protected $attributes = ['type' => 'reale'];
 
     public function auditLabel(): string
     {
@@ -46,6 +49,11 @@ class Ride extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function gpxTrack(): BelongsTo
+    {
+        return $this->belongsTo(GpxTrack::class);
+    }
+
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps()->orderByPivot('created_at');
@@ -75,6 +83,16 @@ class Ride extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(RidePhoto::class)->oldest();
+    }
+
+    public function isVirtual(): bool
+    {
+        return $this->type === 'virtuale';
+    }
+
+    public function platformLabel(): ?string
+    {
+        return $this->virtual_platform ? VirtualPlatform::tryFrom($this->virtual_platform)?->label() : null;
     }
 
     public function isFinished(): bool

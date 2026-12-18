@@ -88,7 +88,7 @@ class RideDetail extends Component
 
     public function render()
     {
-        $this->ride->load(['organizer:id,name,nickname', 'participants:id,name,nickname']);
+        $this->ride->load(['organizer:id,name,nickname', 'participants:id,name,nickname', 'gpxTrack:id,name,route,distance_m,ascent_m']);
 
         $me = auth()->user();
         $canEdit = $me->canEditRide($this->ride);

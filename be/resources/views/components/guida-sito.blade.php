@@ -7,7 +7,8 @@
     $paginaSteps = match ($zona) {
         'area' => [
             $passo('btn-profilo', __('Modifica profilo'), __('Aggiungi nome, cognome, nickname, foto profilo, età, peso, profilo Strava e telefono: sono tutti dati facoltativi. Il nickname, se c\'è, viene mostrato al posto del nome.')),
-            $passo('btn-tessera', __('Tessera Socio'), __('Qui troverai la tua tessera di socio: arriverà a breve.')),
+            $passo('btn-tessera', __('Tessera Socio'), __('Qui trovi la tua tessera CSI, con fronte e retro: usa il pulsante per girarla. Se non è ancora arrivata, vedi il modello e poi la tua tessera appena caricata.')),
+            $passo('btn-tracce-gpx', __('Le tue tracce GPX'), __('Carica i percorsi che usi più spesso (nome e file GPX): quando crei un giro potrai sceglierne uno e vederlo sulla mappa.')),
             $passo('btn-scarica-dati', __('Scarica i miei dati'), __('Scarica una copia dei dati del tuo account: profilo, giri, partecipazioni, commenti e foto.')),
             $passo('btn-indietro', __('Indietro'), __('Ti riporta alla pagina da cui sei arrivato.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
@@ -18,6 +19,7 @@
             $passo('btn-vedi-giri', __('Prossimi Giri'), __('Vai all\'elenco dei giri in programma, dove puoi partecipare.')),
             $passo('btn-storico', __('Storico Giri'), __('Rivedi i giri già conclusi.')),
             $passo('btn-area-personale', __('Area Personale'), __('Il tuo spazio riservato: modifica il profilo, scopri la tessera socio e scarica i tuoi dati.')),
+            $passo('btn-tessere-csi', __('Tessere CSI'), __('Solo per admin e presidente: l\'elenco dei soci, con il pulsante per caricare la tessera CSI di ciascuno.')),
             $passo('giri', __('Giri in programma'), __('Tutti i giri a cui puoi partecipare, in ordine di data. Condividili con l\'icona, apri i dettagli per vedere la mappa, partecipare, commentare e aggiungere foto.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ] : [

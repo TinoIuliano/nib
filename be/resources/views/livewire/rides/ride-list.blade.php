@@ -12,7 +12,10 @@
                 $joined = $ride->participants->contains('id', $me->id);
                 $isOrganizer = $ride->user_id === $me->id;
             @endphp
-            <article class="content-panel" wire:key="ride-{{ $ride->id }}">
+            <article class="content-panel{{ $ride->isVirtual() ? ' ride-virtual' : '' }}" wire:key="ride-{{ $ride->id }}">
+                @if ($ride->isVirtual())
+                    <span class="ride-virtual-tag">{{ __('Virtuale') }} · {{ $ride->platformLabel() }}</span>
+                @endif
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <h3 class="ride-title"><a href="{{ route('rides.show', $ride) }}" class="hover:underline">{{ $ride->name }}</a></h3>
                     <div class="flex items-center gap-2">
@@ -29,6 +32,17 @@
 
                 @if ($ride->description)
                     <p class="mt-3 whitespace-pre-line">{{ $ride->description }}</p>
+                @endif
+
+                @if ($ride->isVirtual())
+                    @if ($ride->virtual_link)
+                        <a href="{{ $ride->virtual_link }}" target="_blank" rel="noopener noreferrer" class="button-primary mt-3"><x-icona nome="avanti" />{{ __('Apri il link') }}</a>
+                    @endif
+                @else
+                <div wire:ignore x-data="ridePreview({{ $ride->meeting_lat }}, {{ $ride->meeting_lng }}, @js($ride->gpxTrack?->route ?? []))" class="ride-map ride-map-preview mt-3" role="img" aria-label="{{ __('Mappa con il punto di incontro') }}{{ $ride->gpxTrack ? ' '.__('e il percorso') : '' }}"></div>
+                @if ($ride->gpxTrack)
+                    <p class="mt-2 text-sm">{{ __('Percorso') }}: {{ $ride->gpxTrack->name }} - {{ $ride->gpxTrack->summary() }}</p>
+                @endif
                 @endif
 
                 <hr class="ride-divider">

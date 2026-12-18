@@ -25,6 +25,20 @@ document.addEventListener('click', (event) => {
     }
 });
 
+// Tessera CSI: il pulsante gira la tessera tra fronte e retro
+document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-csi-flip]') : null;
+    const card = document.querySelector('[data-csi-card]');
+    if (!button || !card) {
+        return;
+    }
+
+    const flipped = card.classList.toggle('is-flipped');
+    button.setAttribute('aria-pressed', String(flipped));
+    card.querySelector('[data-csi-face="fronte"]')?.setAttribute('aria-hidden', String(flipped));
+    card.querySelector('[data-csi-face="retro"]')?.setAttribute('aria-hidden', String(!flipped));
+});
+
 const header = document.querySelector('[data-site-header]');
 const menuButton = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('[data-navigation]');

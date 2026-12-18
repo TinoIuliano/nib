@@ -444,6 +444,39 @@
         filter: brightness(0.92);
     }
 
+    /* Campo di scelta file: riquadro tratteggiato con pulsante ben visibile */
+    .file-input {
+        display: block;
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px dashed var(--border);
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .file-input::file-selector-button {
+        margin-right: 0.75rem;
+        min-height: 38px;
+        padding: 0.4rem 0.95rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--intro-title);
+        color: #fff;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .dark .file-input::file-selector-button {
+        color: #0f1f3a;
+    }
+
+    .file-input:hover {
+        border-color: var(--intro-title);
+    }
+
     /* `.button-secondary` non ha più uno stile proprio: tutti i pulsanti neutri sono identici a `.button-primary` */
 
     /* Verde per l'invito alla registrazione */
@@ -671,6 +704,11 @@
         z-index: 0;
     }
 
+    .ride-pin-label {
+        font-weight: 700;
+        color: #111827;
+    }
+
     .ride-pin span {
         display: block;
         width: 28px;
@@ -690,10 +728,87 @@
         color: #fff;
     }
 
+    /* Selettore Reale / Virtuale a segmenti */
+    .ride-type-switch {
+        display: inline-flex;
+        padding: 0.25rem;
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        background: var(--surface-soft);
+    }
+
+    .ride-type-switch label {
+        cursor: pointer;
+    }
+
+    .ride-type-switch span {
+        display: block;
+        min-width: 7rem;
+        padding: 0.45rem 1.25rem;
+        border-radius: 9999px;
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        transition: background-color 150ms, color 150ms;
+    }
+
+    .ride-type-switch input:checked + span {
+        background: var(--intro-title);
+        color: #fff;
+        box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+    }
+
+    .dark .ride-type-switch input:checked + span {
+        color: #0f1f3a;
+    }
+
+    .ride-type-switch input:checked + span.is-virtual {
+        background: #7c3aed;
+        color: #fff;
+    }
+
+    .ride-type-switch input:focus-visible + span {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
     .ride-badge-relax { background: #15803d; }
     .ride-badge-facile { background: #1f4fb8; }
     .ride-badge-medio { background: #b45309; }
     .ride-badge-alto { background: #b91c1c; }
+
+    /* Giri virtuali: card viola con bordo accentato ed etichetta con la piattaforma */
+    .content-panel.ride-virtual,
+    .page-intro.ride-virtual {
+        border-color: #7c3aed;
+        border-left: 6px solid #7c3aed;
+        background: color-mix(in srgb, #7c3aed 9%, var(--surface));
+    }
+
+    .ride-virtual-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.5rem;
+        border-radius: 9999px;
+        padding: 0.2rem 0.8rem;
+        background: #7c3aed;
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ride-virtual-tag::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgb(255 255 255 / .35);
+    }
 
     .ride-organizer {
         color: #c2410c;
@@ -1368,6 +1483,32 @@
         .org-councillors .team-card::before { content: ''; position: absolute; top: -1rem; left: 50%; width: 2px; height: 1rem; background: var(--border); }
     }
 }
+
+/* Tessera CSI a due facce (Tessera Socio) */
+.csi-card { max-width: 30rem; margin: 1.25rem auto 0; aspect-ratio: 459 / 260; perspective: 1200px; }
+.csi-card-inner { position: relative; width: 100%; height: 100%; transition: transform .6s; transform-style: preserve-3d; }
+.csi-card.is-flipped .csi-card-inner { transform: rotateY(180deg); }
+.csi-face { position: absolute; inset: 0; overflow: hidden; border-radius: .75rem; box-shadow: 0 4px 16px rgb(0 0 0 / .25); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.csi-front { background: #fff; }
+.csi-back { display: flex; align-items: center; justify-content: center; background: #151b24; transform: rotateY(180deg); }
+.csi-back-logo { width: 92%; height: auto; max-height: 80%; object-fit: contain; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.6)); }
+.csi-back-url { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0 4%; display: flex; justify-content: flex-end; gap: .5rem; font-size: .85rem; font-weight: 600; letter-spacing: .03em; color: #c4cad4; }
+.csi-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .15; }
+/* Il bianco della tessera caricata diventa trasparente, così lo sfondo resta visibile */
+.csi-front-img { position: relative; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.csi-corner-logo { position: absolute; top: 4%; right: 3%; width: 22%; height: auto; }
+/* La foto del socio occupa lo spazio bianco in alto a sinistra della tessera */
+.csi-member-photo { position: absolute; left: 3%; top: 6%; width: 26%; height: 52%; object-fit: cover; border-radius: .35rem; border: 1px solid #c9ced8; }
+@media (prefers-reduced-motion: reduce) { .csi-card-inner { transition: none; } }
+.csi-years { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.csi-years .button-primary:not(.is-active) { opacity: .6; }
+.csi-members { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.csi-member-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.csi-member-info { display: flex; flex-direction: column; gap: .1rem; }
+.csi-member-status { font-size: .85rem; color: var(--muted); }
+.csi-member-status.is-ok { color: var(--success-ink); font-weight: 600; }
+.csi-member-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.csi-upload { flex: 1 1 100%; padding-top: .75rem; border-top: 1px solid var(--border); }
 
 /* Avviso del sito (admin: Avvisi e dati) */
 .special-notice { display: flex; gap: .75rem; align-items: flex-start; padding: .85rem 1rem; border-radius: .75rem; border: 1px solid; line-height: 1.5; }

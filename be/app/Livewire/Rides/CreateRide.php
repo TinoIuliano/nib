@@ -3,6 +3,8 @@
 namespace App\Livewire\Rides;
 
 use App\Enums\Difficulty;
+use App\Enums\VirtualPlatform;
+use App\Models\GpxTrack;
 use App\Models\MeetingPoint;
 use App\Models\Ride;
 use App\Models\User;
@@ -16,6 +18,12 @@ use Livewire\Component;
 #[Layout('components.layouts.app')]
 class CreateRide extends Component
 {
+    public string $type = 'reale';
+
+    public string $virtual_platform = '';
+
+    public string $virtual_link = '';
+
     public string $name = '';
 
     public string $starts_at = '';
@@ -34,6 +42,11 @@ class CreateRide extends Component
 
     public ?Ride $ride = null;
 
+    public string $gpx_track_id = '';
+
+    // Solo per l'anteprima sulla mappa: il percorso viene sempre riletto dalla traccia scelta
+    public array $route = [];
+
     public function mount(?Ride $ride = null): void
     {
         if (! $ride?->exists) {
@@ -44,12 +57,38 @@ class CreateRide extends Component
 
         $this->ride = $ride;
         $this->name = $ride->name;
+        $this->type = $ride->type;
+        $this->virtual_platform = $ride->virtual_platform ?? '';
+        $this->virtual_link = $ride->virtual_link ?? '';
         $this->starts_at = $ride->starts_at->format('Y-m-d\TH:i');
         $this->ends_at = $ride->ends_at->format('Y-m-d\TH:i');
         $this->difficulty = $ride->difficulty->value;
         $this->description = $ride->description ?? '';
-        $this->meeting_lat = (float) $ride->meeting_lat;
-        $this->meeting_lng = (float) $ride->meeting_lng;
+        $this->meeting_lat = $ride->meeting_lat;
+        $this->meeting_lng = $ride->meeting_lng;
+        $this->gpx_track_id = (string) ($ride->gpx_track_id ?? '');
+        $this->route = $this->ownTrack()?->route ?? [];
+    }
+
+    // Scegliendo una traccia il percorso viene disegnato subito sulla mappa
+    public function updatedGpxTrackId(): void
+    {
+        $this->route = $this->ownTrack()?->route ?? [];
+        $this->dispatch('route-updated', points: $this->route);
+    }
+
+    // Solo le tracce del creatore; in modifica resta valida anche quella già collegata al giro
+    private function ownTrack(): ?GpxTrack
+    {
+        if ($this->gpx_track_id === '') {
+            return null;
+        }
+
+        return GpxTrack::query()
+            ->whereKey($this->gpx_track_id)
+            ->where(fn ($query) => $query->where('user_id', auth()->id())
+                ->orWhere('id', $this->ride?->gpx_track_id))
+            ->first();
     }
 
     // Scegliendo un punto predefinito si valorizzano le coordinate e la mappa si sposta sul punto
@@ -74,14 +113,20 @@ class CreateRide extends Component
             $startsRules[] = 'after:now';
         }
 
+        $isVirtual = $this->type === 'virtuale';
+
         return [
+            'type' => ['required', Rule::in(['reale', 'virtuale'])],
+            'virtual_platform' => [Rule::requiredIf($isVirtual), 'nullable', Rule::enum(VirtualPlatform::class)],
+            'virtual_link' => ['nullable', 'url:https', 'max:255'],
             'name' => ['required', 'string', 'max:255', new NoUrl],
             'starts_at' => $startsRules,
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'difficulty' => ['required', Rule::enum(Difficulty::class)],
             'description' => ['nullable', 'string', 'max:2000', new NoUrl],
-            'meeting_lat' => ['required', 'numeric', 'between:-90,90'],
-            'meeting_lng' => ['required', 'numeric', 'between:-180,180'],
+            'meeting_lat' => [Rule::requiredIf(! $isVirtual), 'nullable', 'numeric', 'between:-90,90'],
+            'meeting_lng' => [Rule::requiredIf(! $isVirtual), 'nullable', 'numeric', 'between:-180,180'],
+            'gpx_track_id' => ['nullable', 'integer', fn ($attribute, $value, $fail) => $this->ownTrack() ?: $fail(__('Traccia GPX non valida.'))],
         ];
     }
 
@@ -97,6 +142,8 @@ class CreateRide extends Component
     {
         return [
             'name' => __('nome'),
+            'virtual_platform' => __('piattaforma'),
+            'virtual_link' => __('link'),
             'starts_at' => __('inizio'),
             'ends_at' => __('fine'),
             'difficulty' => __('difficoltà'),
@@ -111,6 +158,14 @@ class CreateRide extends Component
 
         $data = $this->validate();
         $data['description'] = trim($data['description'] ?? '') ?: null;
+
+        if ($data['type'] === 'virtuale') {
+            $data['meeting_lat'] = $data['meeting_lng'] = $data['gpx_track_id'] = null;
+            $data['virtual_link'] = trim($data['virtual_link'] ?? '') ?: null;
+        } else {
+            $data['virtual_platform'] = $data['virtual_link'] = null;
+            $data['gpx_track_id'] = $this->ownTrack()?->id;
+        }
 
         if ($this->ride) {
             $this->ride->update($data);
@@ -137,7 +192,12 @@ class CreateRide extends Component
     {
         return view('livewire.rides.create-ride', [
             'difficulties' => Difficulty::cases(),
+            'platforms' => VirtualPlatform::cases(),
             'meetingPoints' => MeetingPoint::visible()->get(['id', 'name', 'description']),
+            'tracks' => GpxTrack::query()
+                ->where(fn ($query) => $query->where('user_id', auth()->id())->orWhere('id', $this->ride?->gpx_track_id))
+                ->orderBy('name')
+                ->get(['id', 'name', 'distance_m']),
         ])
             ->title($this->ride ? __('Modifica il giro') : __('Crea un giro'));
     }

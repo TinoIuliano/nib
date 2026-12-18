@@ -70,6 +70,32 @@ class RideTest extends TestCase
             ->assertHasErrors(['ends_at', 'difficulty']);
     }
 
+    public function test_giro_virtuale_richiede_piattaforma_e_non_ha_punto_di_incontro(): void
+    {
+        $user = User::factory()->create();
+        $form = fn () => Livewire::actingAs($user)->test(CreateRide::class)
+            ->set('type', 'virtuale')
+            ->set('name', 'Giro su MyWhoosh')
+            ->set('starts_at', now()->addDays(2)->format('Y-m-d\TH:i'))
+            ->set('ends_at', now()->addDays(2)->addHours(2)->format('Y-m-d\TH:i'))
+            ->set('difficulty', 'medio');
+
+        $form()->call('save')->assertHasErrors(['virtual_platform'])->assertHasNoErrors(['meeting_lat']);
+        $form()->set('virtual_platform', 'sconosciuta')->call('save')->assertHasErrors(['virtual_platform']);
+        $form()->set('virtual_platform', 'mywhoosh')->set('virtual_link', 'http://esempio.it')->call('save')->assertHasErrors(['virtual_link']);
+
+        $form()->set('virtual_platform', 'mywhoosh')->set('virtual_link', 'https://esempio.it/gruppo')
+            ->call('save')->assertHasNoErrors()->assertRedirect(route('home'));
+
+        $ride = Ride::where('name', 'Giro su MyWhoosh')->firstOrFail();
+        $this->assertTrue($ride->isVirtual());
+        $this->assertNull($ride->meeting_lat);
+        $this->assertSame('MyWhoosh', $ride->platformLabel());
+
+        $this->actingAs($user)->get(route('rides.show', $ride))->assertOk()->assertSee('MyWhoosh')->assertSee('Virtuale');
+        $this->get(route('rides.preview', $ride))->assertRedirect();
+    }
+
     public function test_pagina_creazione_richiede_login(): void
     {
         $this->get(route('rides.create'))->assertRedirect(route('login'));
@@ -109,7 +135,7 @@ class RideTest extends TestCase
             ->assertOk()
             ->assertSee('Luca Bianchi')
             ->assertSee('ride-organizer', false)
-            ->assertSee('ridePreview(40.83, 14.25)', false);
+            ->assertSee('ridePreview(40.83, 14.25, ', false);
     }
 
     public function test_anteprima_giro_genera_la_mappa_del_punto_di_incontro_e_la_mette_in_cache(): void

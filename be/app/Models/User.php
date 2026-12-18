@@ -60,6 +60,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         static::deleting(function (self $user) {
             \App\Support\ConsentLogger::scheduleRetention($user);
             RidePhoto::where('user_id', $user->id)->get()->each->delete();
+            $user->csiCards->each->delete();
+            $user->gpxTracks->each->delete();
 
             if ($user->avatar_path) {
                 app(ImageProcessor::class)->delete($user->avatar_path);
@@ -165,6 +167,28 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->hasRole(UserRole::Admin->value);
+    }
+
+    public function gpxTracks(): HasMany
+    {
+        return $this->hasMany(GpxTrack::class);
+    }
+
+    public function csiCards(): HasMany
+    {
+        return $this->hasMany(CsiCard::class);
+    }
+
+    // Tessera mostrata al socio: quella dell'anno corrente, altrimenti la più recente
+    public function currentCsiCard(): ?CsiCard
+    {
+        return $this->csiCards()->orderByRaw('year = ? desc', [now()->year])->orderByDesc('year')->first();
+    }
+
+    // Admin e presidente caricano le tessere CSI dei soci
+    public function canManageCsiCards(): bool
+    {
+        return $this->hasAnyRole([UserRole::Admin->value, UserRole::Presidente->value]);
     }
 
     public function isModerator(): bool

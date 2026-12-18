@@ -4,7 +4,10 @@
     $isOrganizer = $ride->user_id === $me->id;
 @endphp
 <div>
-    <section class="page-intro mb-6">
+    <section class="page-intro mb-6{{ $ride->isVirtual() ? ' ride-virtual' : '' }}">
+        @if ($ride->isVirtual())
+            <span class="ride-virtual-tag">{{ __('Virtuale') }} · {{ $ride->platformLabel() }}</span>
+        @endif
         <div class="flex flex-wrap items-start justify-between gap-2">
             <h1>{{ $ride->name }}</h1>
             <div class="flex items-center gap-2">
@@ -24,11 +27,25 @@
             <p class="whitespace-pre-line">{{ $ride->description }}</p>
         @endif
 
+        @if ($ride->isVirtual())
+            @if ($ride->virtual_link)
+                <div>
+                    <a href="{{ $ride->virtual_link }}" target="_blank" rel="noopener noreferrer" class="button-primary"><x-icona nome="avanti" />{{ __('Apri il link') }}</a>
+                </div>
+            @endif
+        @else
         <div>
-            <h2 class="mb-2 text-lg font-semibold">{{ __('Punto di incontro') }}</h2>
-            <div wire:ignore x-data="ridePreview({{ $ride->meeting_lat }}, {{ $ride->meeting_lng }})" class="ride-map ride-map-preview" role="img" aria-label="{{ __('Anteprima della mappa con il punto di incontro') }}"></div>
+            <h2 class="mb-2 text-lg font-semibold">{{ $ride->gpxTrack ? __('Punto di incontro e percorso') : __('Punto di incontro') }}</h2>
+            <div wire:ignore x-data="ridePreview({{ $ride->meeting_lat }}, {{ $ride->meeting_lng }}, @js($ride->gpxTrack?->route ?? []))" class="ride-map ride-map-preview" role="img" aria-label="{{ __('Anteprima della mappa con il punto di incontro') }}"></div>
+            @if ($ride->gpxTrack)
+                <p class="mt-2 text-sm">{{ __('Percorso') }}: {{ $ride->gpxTrack->name }} - {{ $ride->gpxTrack->summary() }}</p>
+            @endif
             <p class="mt-2 text-sm"><a href="{{ $ride->mapUrl() }}" target="_blank" rel="noopener noreferrer" class="underline">{{ __('Apri la mappa') }}</a></p>
+            @if ($ride->gpxTrack)
+                <a href="{{ route('rides.gpx', $ride) }}" class="button-primary mt-2"><x-icona nome="scarica" />{{ __('Scarica GPX') }}</a>
+            @endif
         </div>
+        @endif
 
         <hr class="ride-divider">
 

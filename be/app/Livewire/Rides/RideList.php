@@ -32,7 +32,7 @@ class RideList extends Component
     {
         abort_unless(auth()->check(), 403);
 
-        $query = Ride::withCount(['comments', 'photos'])->with(['organizer:id,name,nickname', 'participants:id,name,nickname']);
+        $query = Ride::withCount(['comments', 'photos'])->with(['organizer:id,name,nickname', 'participants:id,name,nickname', 'gpxTrack:id,name,route,distance_m,ascent_m']);
 
         return view('livewire.rides.ride-list', [
             'rides' => ($this->history ? $query->where('ends_at', '<=', now()) : $query->where('ends_at', '>', now()))
