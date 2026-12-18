@@ -57,7 +57,7 @@
                 <div wire:ignore x-data="rideMap($wire)" @meeting-point-selected.window="goTo($event.detail)">
                     <div class="ride-search">
                         <input type="search" x-model="query" @keydown.enter.prevent="search()" placeholder="{{ __('Cerca un indirizzo (es. Via Caracciolo, Napoli)') }}" aria-label="{{ __('Cerca un indirizzo') }}" class="w-full rounded border border-stone-300 px-3 py-2">
-                        <button type="button" @click="search()" :disabled="searching" class="button-primary">{{ __('Cerca') }}</button>
+                        <button type="button" @click="search()" :disabled="searching" class="button-primary"><x-icona nome="cerca" />{{ __('Cerca') }}</button>
                     </div>
                     <p x-show="message" x-text="message" class="mt-2 text-sm text-stone-600" role="status"></p>
                     <div x-show="results.length" class="ride-results" x-cloak>
@@ -72,7 +72,7 @@
 
             <div class="flex flex-col gap-3 sm:flex-row">
                 <button type="submit" class="button-primary button-success flex-1"><x-icona nome="registrati" />{{ $ride ? __('Salva le modifiche') : __('Crea il giro') }}</button>
-                <a href="{{ $ride ? route('rides.show', $ride) : route('account.home') }}" class="button-primary flex-1">{{ __('Annulla') }}</a>
+                <a href="{{ $ride ? route('rides.show', $ride) : route('account.home') }}" class="button-primary flex-1"><x-icona nome="annulla" />{{ __('Annulla') }}</a>
             </div>
         </form>
     </div>

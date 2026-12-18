@@ -16,7 +16,7 @@
         <textarea id="comment-body" wire:model="body" rows="3" class="w-full rounded border border-stone-300 px-3 py-2"></textarea>
         <x-emoji-picker target="comment-body" />
         @error('body') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
-        <button type="submit" class="button-primary button-success">{{ __('Commenta') }}</button>
+        <button type="submit" class="button-primary button-success"><x-icona nome="messaggio" />{{ __('Commenta') }}</button>
         <p class="text-xs text-stone-600">{{ __('Puoi modificare o eliminare il tuo commento entro 5 minuti, se non ha ricevuto risposte.') }}</p>
     </form>
 </div>

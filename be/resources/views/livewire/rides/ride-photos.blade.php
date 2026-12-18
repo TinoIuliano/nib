@@ -39,7 +39,7 @@
     @if ($canAdd)
         <div class="mt-4 space-y-2" x-data>
             <input type="file" id="ride-photos-input" x-ref="file" wire:model="uploads" x-on:livewire-upload-finish="$wire.save()" multiple accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" aria-hidden="true">
-            <button type="button" x-on:click="$refs.file.click()" wire:loading.attr="disabled" wire:target="uploads,save" class="button-primary button-success">{{ __('Carica foto') }}</button>
+            <button type="button" x-on:click="$refs.file.click()" wire:loading.attr="disabled" wire:target="uploads,save" class="button-primary button-success"><x-icona nome="immagine" />{{ __('Carica foto') }}</button>
             <p wire:loading wire:target="uploads,save" class="text-sm">{{ __('Caricamento in corso…') }}</p>
             @error('uploads') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             @error('uploads.*') <p class="text-sm text-red-600">{{ $message }}</p> @enderror

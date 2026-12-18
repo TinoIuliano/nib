@@ -17,8 +17,8 @@
             <x-emoji-picker target="edit-{{ $comment->id }}" />
             @error('editBody') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             <div class="flex gap-2">
-                <button type="submit" class="button-primary button-success">{{ __('Salva') }}</button>
-                <button type="button" wire:click="cancel" class="button-primary">{{ __('Annulla') }}</button>
+                <button type="submit" class="button-primary button-success"><x-icona nome="salva" />{{ __('Salva') }}</button>
+                <button type="button" wire:click="cancel" class="button-primary"><x-icona nome="annulla" />{{ __('Annulla') }}</button>
             </div>
         </form>
     @else
@@ -39,8 +39,8 @@
             <x-emoji-picker target="reply-{{ $comment->id }}" />
             @error('replyBody') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             <div class="flex gap-2">
-                <button type="submit" class="button-primary button-success">{{ __('Rispondi') }}</button>
-                <button type="button" wire:click="cancel" class="button-primary">{{ __('Annulla') }}</button>
+                <button type="submit" class="button-primary button-success"><x-icona nome="messaggio" />{{ __('Rispondi') }}</button>
+                <button type="button" wire:click="cancel" class="button-primary"><x-icona nome="annulla" />{{ __('Annulla') }}</button>
             </div>
         </form>
     @endif

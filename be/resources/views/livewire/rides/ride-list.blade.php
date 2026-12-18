@@ -57,10 +57,10 @@
                         <p class="text-sm ride-organizer-note">{{ __('Sei l\'organizzatore di questo giro.') }}</p>
                     @else
                         <button type="button" wire:click="toggleParticipation({{ $ride->id }})" wire:loading.attr="disabled" class="button-primary {{ $joined ? '' : 'button-success' }}">
-                            {{ $joined ? __('Togli la partecipazione') : __('Partecipa') }}
+                            <x-icona nome="{{ $joined ? 'ritira' : 'salva' }}" />{{ $joined ? __('Togli la partecipazione') : __('Partecipa') }}
                         </button>
                     @endif
-                    <a href="{{ route('rides.show', $ride) }}" class="button-primary">{{ __('Dettagli Giro') }}</a>
+                    <a href="{{ route('rides.show', $ride) }}" class="button-primary"><x-icona nome="avanti" />{{ __('Dettagli Giro') }}</a>
                 </div>
             </article>
         @empty

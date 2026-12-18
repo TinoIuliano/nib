@@ -62,7 +62,7 @@ class Login extends Component
 
         session()->regenerate();
 
-        return $this->redirectIntended(route('account.home', absolute: false), navigate: false);
+        return $this->redirectIntended(route('home', absolute: false), navigate: false);
     }
 
     public function render()

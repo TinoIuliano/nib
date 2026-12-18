@@ -395,6 +395,7 @@
         text-align: center;
         cursor: pointer;
         transition: background-color 150ms;
+        text-transform: uppercase;
     }
 
     .header-actions .button-primary {
@@ -1179,6 +1180,7 @@
         margin-right: auto;
         font-size: 0.85rem;
         text-decoration: underline;
+        text-transform: uppercase;
     }
 
     .guide-spot {
@@ -1306,6 +1308,7 @@
         margin-top: 1rem;
         font-size: 0.875rem;
         text-decoration: underline;
+        text-transform: uppercase;
     }
 
 

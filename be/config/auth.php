@@ -114,4 +114,9 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // Validità in minuti del link di verifica email (24 ore)
+    'verification' => [
+        'expire' => 1440,
+    ],
+
 ];

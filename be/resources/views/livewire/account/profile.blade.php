@@ -22,9 +22,9 @@
                 @endif
                 <div class="space-y-2">
                     <input type="file" id="avatar" x-ref="file" wire:model="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" aria-hidden="true">
-                    <button type="button" x-data x-on:click="document.getElementById('avatar').click()" class="button-primary">{{ $user->avatar_path ? __('Cambia foto') : __('Aggiungi foto profilo') }}</button>
+                    <button type="button" x-data x-on:click="document.getElementById('avatar').click()" class="button-primary"><x-icona nome="immagine" />{{ $user->avatar_path ? __('Cambia foto') : __('Aggiungi foto profilo') }}</button>
                     @if ($user->avatar_path)
-                        <button type="button" wire:click="removeAvatar" wire:confirm="{{ __('Rimuovere la foto profilo?') }}" class="button-primary button-danger">{{ __('Rimuovi foto') }}</button>
+                        <button type="button" wire:click="removeAvatar" wire:confirm="{{ __('Rimuovere la foto profilo?') }}" class="button-primary button-danger"><x-icona nome="cestino" />{{ __('Rimuovi foto') }}</button>
                     @endif
                     <p wire:loading wire:target="avatar" class="text-sm">{{ __('Caricamento in corso…') }}</p>
                     @if ($avatar)
@@ -107,8 +107,8 @@
             </div>
 
             <div class="form-actions">
-                <button type="submit" wire:loading.attr="disabled" wire:target="save,avatar" class="button-primary button-success">{{ __('Salva profilo') }}</button>
-                <a href="{{ route('account.home') }}" class="button-primary">{{ __('Torna all\'area personale') }}</a>
+                <button type="submit" wire:loading.attr="disabled" wire:target="save,avatar" class="button-primary button-success"><x-icona nome="salva" />{{ __('Salva profilo') }}</button>
+                <a href="{{ route('account.home') }}" class="button-primary"><x-icona nome="indietro" />{{ __('Torna all\'area personale') }}</a>
             </div>
         </form>
     </div>

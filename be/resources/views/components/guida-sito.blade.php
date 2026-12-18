@@ -6,13 +6,13 @@
     $zona = request()->routeIs('account.home') ? 'area' : (request()->routeIs('home') ? 'home' : 'sito');
     $paginaSteps = match ($zona) {
         'area' => [
-            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro scelto tra quelli predefiniti o sulla mappa. Tutti i soci riceveranno una mail.')),
             $passo('btn-profilo', __('Modifica profilo'), __('Aggiungi nome, cognome, nickname, foto profilo, età, peso, profilo Strava e telefono: sono tutti dati facoltativi. Il nickname, se c\'è, viene mostrato al posto del nome.')),
-            $passo('btn-vedi-giri', __('Vedi Giri'), __('Torna all\'elenco dei giri in programma, dove puoi partecipare.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ],
         'home' => auth()->check() ? [
-            $passo('home-box', __('I tuoi accessi rapidi'), __('Area Personale e Storico Giri sono sempre a portata di mano.')),
+            $passo('home-box', __('I tuoi accessi rapidi'), __('Area Personale, Crea Giro, Prossimi Giri e Storico Giri sono sempre a portata di mano.')),
+            $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro scelto tra quelli predefiniti o sulla mappa. Tutti i soci riceveranno una mail.')),
+            $passo('btn-vedi-giri', __('Prossimi Giri'), __('Vai all\'elenco dei giri in programma, dove puoi partecipare.')),
             $passo('giri', __('Giri in programma'), __('Tutti i giri a cui puoi partecipare, in ordine di data. Condividili con l\'icona, apri i dettagli per vedere la mappa, partecipare, commentare e aggiungere foto.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ] : [
@@ -44,8 +44,8 @@
         <h2 id="guide-invite-title" class="guide-title">{{ __('Ti serve una mano?') }}</h2>
         <p id="guide-invite-text" class="guide-text">{{ __('Ti accompagniamo in un breve giro del sito: ci vuole meno di un minuto.') }}</p>
         <div class="guide-actions">
-            <button type="button" class="button-primary" data-guide-decline>{{ __('No, grazie') }}</button>
-            <button type="button" class="button-primary guide-go" data-guide-start>{{ __('Inizia il giro') }}</button>
+            <button type="button" class="button-primary" data-guide-decline><x-icona nome="annulla" />{{ __('No, grazie') }}</button>
+            <button type="button" class="button-primary guide-go" data-guide-start><x-icona nome="avanti" />{{ __('Inizia il giro') }}</button>
         </div>
     </div>
     <div class="guide-spot" data-guide-spot hidden aria-hidden="true"></div>
@@ -55,7 +55,7 @@
         <p id="guide-step-text" class="guide-text" data-guide-text></p>
         <div class="guide-actions">
             <button type="button" class="guide-skip" data-guide-skip>{{ __('Salta') }}</button>
-            <button type="button" class="button-primary" data-guide-prev>{{ __('Indietro') }}</button>
+            <button type="button" class="button-primary" data-guide-prev><x-icona nome="indietro" />{{ __('Indietro') }}</button>
             <button type="button" class="button-primary guide-go" data-guide-next></button>
         </div>
     </div>

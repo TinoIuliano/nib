@@ -120,6 +120,7 @@ Route::get('/comunicazioni/disiscrizione/{user}', function (int $user) {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/area-personale', 'account.home')->name('account.home');
     Route::get('/area-personale/profilo', Profile::class)->name('profile.edit');
+    Route::view('/area-personale/tessera-socio', 'account.membership-card')->name('account.membership-card');
     Route::get('/area-personale/scarica-dati', \App\Http\Controllers\MemberDataExportController::class)
         ->middleware('throttle:3,10')->name('account.data-export');
     Route::view('/storico-giri', 'rides.history')->name('rides.history');

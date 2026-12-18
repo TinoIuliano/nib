@@ -5,4 +5,6 @@
     </section>
 
     <livewire:rides.ride-list :history="true" />
+
+    <div class="mt-6"><a href="{{ route('home') }}" data-indietro class="button-primary"><x-icona nome="indietro" />{{ __('Indietro') }}</a></div>
 </x-layouts.app>

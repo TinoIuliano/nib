@@ -99,6 +99,18 @@ class UsersTable
                         $record->reinstate();
                         Notification::make()->title('Utente riattivato')->success()->send();
                     }),
+                Action::make('reinviaVerifica')
+                    ->label('Reinvia verifica email')
+                    ->icon('heroicon-o-envelope')
+                    ->color('info')
+                    ->visible(fn (User $record) => ! $record->hasVerifiedEmail())
+                    ->requiresConfirmation()
+                    ->modalDescription(fn (User $record) => 'La mail con il link di verifica verrà inviata a '.$record->email.'.')
+                    ->action(function (User $record) {
+                        // L'indirizzo viene riletto dal database: se l'admin l'ha corretto, la mail va a quello aggiornato
+                        $record->refresh()->sendEmailVerificationNotification();
+                        Notification::make()->title('Mail di verifica inviata a '.$record->email)->success()->send();
+                    }),
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()

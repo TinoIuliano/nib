@@ -8,8 +8,8 @@
                 <a href="{{ route('pages.show', 'cookie-policy') }}" class="underline">{{ __('Cookie policy') }}</a></p>
         </div>
         <div class="flex shrink-0 gap-3">
-            <button type="button" class="button-primary" data-cookie-choice="denied">{{ __('Rifiuta') }}</button>
-            <button type="button" class="button-primary" data-cookie-choice="granted">{{ __('Accetta') }}</button>
+            <button type="button" class="button-primary" data-cookie-choice="denied"><x-icona nome="annulla" />{{ __('Rifiuta') }}</button>
+            <button type="button" class="button-primary" data-cookie-choice="granted"><x-icona nome="salva" />{{ __('Accetta') }}</button>
         </div>
     </div>
 </div>

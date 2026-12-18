@@ -7,6 +7,24 @@ import './cookie-consent.js';
 import './scroll-messaggi.js';
 import './foto-profilo.js';
 
+// Il pulsante «Indietro» torna alla pagina precedente del sito; se non c'è (es. link diretto) segue il suo indirizzo di riserva.
+document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('[data-indietro]') : null;
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+        return;
+    }
+
+    let sameSite = false;
+    try {
+        sameSite = document.referrer !== '' && new URL(document.referrer).origin === window.location.origin;
+    } catch {}
+
+    if (sameSite && window.history.length > 1) {
+        event.preventDefault();
+        window.history.back();
+    }
+});
+
 const header = document.querySelector('[data-site-header]');
 const menuButton = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('[data-navigation]');

@@ -58,7 +58,7 @@
                             <option value="{{ $candidate->id }}">{{ $candidate->publicName() }}</option>
                         @endforeach
                     </select>
-                    <button type="button" wire:click="addParticipant" class="button-primary button-success">{{ __('Aggiungi') }}</button>
+                    <button type="button" wire:click="addParticipant" class="button-primary button-success"><x-icona nome="piu" />{{ __('Aggiungi') }}</button>
                 </div>
             @endif
         </div>
@@ -70,25 +70,15 @@
                 <p class="text-sm ride-organizer-note">{{ __('Sei l\'organizzatore di questo giro.') }}</p>
             @else
                 <button type="button" wire:click="toggleParticipation" wire:loading.attr="disabled" class="button-primary {{ $joined ? '' : 'button-success' }}">
-                    {{ $joined ? __('Togli la partecipazione') : __('Partecipa') }}
+                    <x-icona nome="{{ $joined ? 'ritira' : 'salva' }}" />{{ $joined ? __('Togli la partecipazione') : __('Partecipa') }}
                 </button>
             @endif
         </div>
 
-        @if ($canEdit || $canDelete)
+        @if ($canDelete && $confirmingDelete)
             <hr class="ride-divider">
 
-            @if (! $confirmingDelete || ! $canDelete)
-                <div class="flex flex-wrap gap-3">
-                    @if ($canEdit)
-                        <a href="{{ route('rides.edit', $ride) }}" class="button-primary">{{ __('Modifica giro') }}</a>
-                    @endif
-                    @if ($canDelete)
-                        <button type="button" wire:click="$set('confirmingDelete', true)" class="button-primary button-danger"><x-icona nome="cestino" />{{ __('Elimina giro') }}</button>
-                    @endif
-                </div>
-            @else
-                <div class="space-y-3" role="alertdialog" aria-labelledby="titolo-elimina">
+            <div class="space-y-3" role="alertdialog" aria-labelledby="titolo-elimina">
                     <h2 id="titolo-elimina" class="text-lg font-semibold">{{ __('Elimina il giro') }}</h2>
                     <div>
                         <label for="new_organizer_id" class="mb-1 block text-sm font-medium">{{ __('Passa l\'organizzazione a (facoltativo)') }}</label>
@@ -116,12 +106,11 @@
                     </p>
                     <div class="flex flex-wrap gap-3">
                         <button type="button" wire:click="deleteRide" wire:loading.attr="disabled" class="button-primary button-danger">
-                            {{ $newOrganizerId ? __('Passa l\'organizzazione ed esci') : __('Elimina definitivamente') }}
+                            <x-icona nome="cestino" />{{ $newOrganizerId ? __('Passa l\'organizzazione ed esci') : __('Elimina definitivamente') }}
                         </button>
-                        <button type="button" wire:click="$set('confirmingDelete', false)" class="button-primary">{{ __('Annulla') }}</button>
+                        <button type="button" wire:click="$set('confirmingDelete', false)" class="button-primary"><x-icona nome="annulla" />{{ __('Annulla') }}</button>
                     </div>
                 </div>
-            @endif
         @endif
 
         <hr class="ride-divider">
@@ -135,6 +124,16 @@
 
         <livewire:rides.ride-comments :ride="$ride" :key="'commenti-'.$ride->id" />
 
-        <p class="text-sm"><a href="{{ route('home') }}" class="underline">&larr; {{ __('Tutti i giri') }}</a></p>
+        <div class="flex flex-wrap gap-3">
+            @if (! $confirmingDelete || ! $canDelete)
+                @if ($canEdit)
+                    <a href="{{ route('rides.edit', $ride) }}" class="button-primary"><x-icona nome="modifica" />{{ __('Modifica giro') }}</a>
+                @endif
+                @if ($canDelete)
+                    <button type="button" wire:click="$set('confirmingDelete', true)" class="button-primary button-danger"><x-icona nome="cestino" />{{ __('Elimina giro') }}</button>
+                @endif
+            @endif
+            <a href="{{ route('home') }}" data-indietro class="button-primary"><x-icona nome="indietro" />{{ __('Indietro') }}</a>
+        </div>
     </div>
 </div>
