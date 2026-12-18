@@ -31,10 +31,10 @@ class RideTest extends TestCase
         ]);
     }
 
-    public function test_area_personale_ha_il_pulsante_crea_un_giro(): void
+    public function test_home_ha_il_pulsante_crea_un_giro(): void
     {
         $this->actingAs(User::factory()->create())
-            ->get(route('account.home'))
+            ->get(route('home'))
             ->assertOk()
             ->assertSee('Crea Giro');
     }

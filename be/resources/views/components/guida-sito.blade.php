@@ -7,12 +7,17 @@
     $paginaSteps = match ($zona) {
         'area' => [
             $passo('btn-profilo', __('Modifica profilo'), __('Aggiungi nome, cognome, nickname, foto profilo, età, peso, profilo Strava e telefono: sono tutti dati facoltativi. Il nickname, se c\'è, viene mostrato al posto del nome.')),
+            $passo('btn-tessera', __('Tessera Socio'), __('Qui troverai la tua tessera di socio: arriverà a breve.')),
+            $passo('btn-scarica-dati', __('Scarica i miei dati'), __('Scarica una copia dei dati del tuo account: profilo, giri, partecipazioni, commenti e foto.')),
+            $passo('btn-indietro', __('Indietro'), __('Ti riporta alla pagina da cui sei arrivato.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ],
         'home' => auth()->check() ? [
-            $passo('home-box', __('I tuoi accessi rapidi'), __('Area Personale, Crea Giro, Prossimi Giri e Storico Giri sono sempre a portata di mano.')),
+            $passo('home-box', __('I tuoi accessi rapidi'), __('Crea Giro, Prossimi Giri, Storico Giri e Area Personale sono sempre a portata di mano.')),
             $passo('btn-crea-giro', __('Crea Giro'), __('Organizza un nuovo giro: nome, data e orario, difficoltà e punto di incontro scelto tra quelli predefiniti o sulla mappa. Tutti i soci riceveranno una mail.')),
             $passo('btn-vedi-giri', __('Prossimi Giri'), __('Vai all\'elenco dei giri in programma, dove puoi partecipare.')),
+            $passo('btn-storico', __('Storico Giri'), __('Rivedi i giri già conclusi.')),
+            $passo('btn-area-personale', __('Area Personale'), __('Il tuo spazio riservato: modifica il profilo, scopri la tessera socio e scarica i tuoi dati.')),
             $passo('giri', __('Giri in programma'), __('Tutti i giri a cui puoi partecipare, in ordine di data. Condividili con l\'icona, apri i dettagli per vedere la mappa, partecipare, commentare e aggiungere foto.')),
             $passo('news', __('Notizie dal ciclismo'), __('Le ultime dal mondo delle due ruote, dai migliori siti di settore.')),
         ] : [
@@ -25,7 +30,7 @@
         ['selector' => '[data-menu-toggle]', 'menu' => 'closed', 'title' => __('Il menu'), 'text' => __('Questo pulsante apre il menu: da qui raggiungi tutte le sezioni del sito.')],
         ['selector' => '[data-navigation]', 'menu' => 'open', 'title' => __('Le sezioni del sito'), 'text' => auth()->check() ? __('Qui trovi tutte le pagine del sito, comprese quelle riservate ai soci, e i tuoi pulsanti.') : __('Qui trovi Società, Eventi e Gare. Dopo l\'accesso compaiono anche le sezioni riservate ai soci.')],
         auth()->check()
-            ? ['selector' => '[data-tour="area-personale"]', 'menu' => 'open', 'title' => __('Area personale'), 'text' => __('Il tuo spazio riservato: crea giri, modifica il tuo profilo e consulta lo storico.')]
+            ? ['selector' => '[data-tour="area-personale"]', 'menu' => 'open', 'title' => __('Area personale'), 'text' => __('Il tuo spazio riservato: modifica il tuo profilo, scarica i tuoi dati e scopri la tessera socio.')]
             : ['selector' => '[data-tour="registrati"]', 'menu' => 'open', 'title' => __('Registrati'), 'text' => __('Sei un ciclista? Registrati gratis per partecipare ai giri e organizzarne di nuovi.')],
         ['selector' => '[data-theme-toggle]', 'menu' => 'closed', 'title' => __('Tema'), 'text' => __('Scegli lo sfondo chiaro o scuro, come preferisci.')],
         $info ? ['selector' => '[data-info-toggle]', 'menu' => 'closed', 'title' => __('Informazioni'), 'text' => __('Le pagine informative del sito sono raccolte in questo pulsante.')] : null,

@@ -65,7 +65,7 @@ class UserApprovalTest extends TestCase
             ->set('password', 'Password#12345')
             ->call('login')
             ->assertHasNoErrors()
-            ->assertRedirect(route('account.home'));
+            ->assertRedirect(route('home'));
     }
 
     public function test_verifica_email_avvisa_gli_admin_solo_se_utente_non_approvato(): void

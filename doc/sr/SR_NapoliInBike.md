@@ -142,3 +142,30 @@
 | SR-138 | 2026-12-14 | Analizzati procedura di rilascio e delta esistenti della v3; proposto il piano per il delta 3 (solo asset) | prepara un nuovo delta nella v3 |
 | SR-139 | 2026-12-14 | Delta 3 v3 creato in `rilascio/nib-v3/delta3/` (`public_html-delta3.zip` con 3 JS e manifest, `LEGGIMI.md`); verificata la compatibilità con delta 1 e delta 2; rimossi i container temporanei | ho fatto commit, assicurati solo che il delta3 sia compatibile con gli altri due delta che ci sono che sono già commitati |
 | SR-140 | 2026-12-14 | Delta 3 v3 in produzione: aggiornati cronologia dei rilasci e manuale tecnico | rilascio effettuato, aggiorna i documenti |
+| SR-141 | 2026-12-18 | Pulsante «Vedi Giri» rinominato «Prossimi Giri» | Cambia il button Vedi Giri in Prossimi Giri |
+| SR-142 | 2026-12-18 | Conferma all'esecuzione della modifica | procedi |
+| SR-143 | 2026-12-18 | «Crea Giro» e «Prossimi Giri» spostati nella home accanto ad «Area Personale»; in area personale restano «Modifica profilo» e «Scarica i miei dati»; pulsanti in maiuscolo; tour della guida aggiornato | Spostiamo allo stesso livello di Area personale il crea giro e prossimi giri e lasciamo dentro all'area personale la modifica del profilo, metti i nomi dei button in maiuscolo |
+| SR-144 | 2026-12-18 | Pulsante «Indietro» nella pulsantiera dell'area personale | Quando entri nell'area personale, sempre nella pulsantiera metti un button indietro |
+| SR-145 | 2026-12-18 | «Indietro» come ultimo pulsante | va bene ma lo voglio come ultimo pulsante |
+| SR-146 | 2026-12-18 | «Area Personale» ultimo pulsante della home, prima del Pannello Admin per l'admin | nella pulsantiera della home sposta Area personale come ultimo, nel caso dell'admin prima del pannello admin |
+| SR-147 | 2026-12-18 | Icona su «Prossimi Giri» | aggiungi un icona al prossimi giri come hai fatto per gli altri |
+| SR-148 | 2026-12-18 | Icona su «Indietro» | anche al tasto indietro |
+| SR-149 | 2026-12-18 | Dopo il login si arriva alla home (con ritorno al link richiesto, se presente) | quando si logga resta nel home dove si vede il menù principale e non nell'area profilo |
+| SR-150 | 2026-12-18 | Dettaglio giro: «Modifica giro» ed «Elimina giro» in fondo, a sinistra di «Indietro» | [image: copilot-image-4d2fff.png] i due pulsanti nel dettaglio giro vanno alla fine a sinistra dell'indietro |
+| SR-151 | 2026-12-18 | Admin → Utenti: azione «Reinvia verifica email» all'indirizzo aggiornato | nel pannello admin crea in reinvio mail per gli utenti che non hai cliccato in tempo sul link mail, la mail deve essere inviata sempre al campo aggiornato della mail nel caso di errori di digitizzazione e l'admin la modifica a mano |
+| SR-152 | 2026-12-18 | Risposta: ogni reinvio genera un link nuovo; scadenza allora a 60 minuti | ma quando viene inviato una nuova mail con il link di verifica quest'ultimo è aggiornato? o è lo stesso link scaduto? dopo quando scade il link di verifica? |
+| SR-153 | 2026-12-18 | Scadenza del link di verifica email portata a 24 ore (`config/auth.php`) | si cambia a 24 ore |
+| SR-154 | 2026-12-18 | «Indietro» coerente con la navigazione (`history.back()` con riserva sulla home) | il button indietro non deve andare sempre alla home, deve essere coerente con la navigazione utente |
+| SR-155 | 2026-12-18 | Audit di icone e maiuscolo sui pulsanti; segnalati «Salta» e «Chiudi» | controlla se tutti i button hanno un icona e se tutti sono scritti in maiuscolo al netto di quelli del menù hamburger |
+| SR-156 | 2026-12-18 | Maiuscolo esteso anche ai pulsanti del menù e della guida («Salta», «Chiudi») | dove trovo salta e chiudi? ho cambiato idea fai in maiuscolo anche quelli del menù hamburger |
+| SR-157 | 2026-12-18 | Conferma | ok |
+| SR-158 | 2026-12-18 | Nuova pagina «Tessera Socio» (`/area-personale/tessera-socio`) con messaggio «arriverà a breve» e pulsante vicino a «Modifica profilo» | Nell'area personale, aggiungi un button vicino a modifica profilo con scritto Tessera Socio quando si clicca, vai una pagina dedicata e scrivi un messaggio carino dicendo che arriverà a breve |
+| SR-159 | 2026-12-18 | Avvio preparazione rilascio v4, interrotto subito dall'utente | perfetto! prepariamo il rilascio v4 |
+| SR-160 | 2026-12-18 | Interruzione | fermo |
+| SR-161 | 2026-12-18 | Rilascio v4 preparato con backup di produzione: confronto con la v3, `composer update` per 41 avvisi di sicurezza, test 142 verdi, ZIP e `LEGGIMI.md` in `rilascio/nib-v4/` | perfetto! prepariamo il rilascio v4. E' tutto committato, il backup di produzione lo trovi qui nib-v4\backup |
+| SR-162 | 2026-12-18 | Conferma all'esecuzione del piano di rilascio | procedi |
+| SR-163 | 2026-12-18 | Rilascio v4 in produzione: aggiornati cronologia dei rilasci, manuale tecnico e storico; verificato il punto dei testi con «60 minuti» (nessun testo da cambiare) e corretto il testo della guida sull'area personale | è in produzione, aggiorna i documenti. Verifica anche il punto che hai segnato come testi da rivedere |
+| SR-164 | 2026-12-18 | Domanda sullo stato della guida: aggiornata nel codice, non in produzione | la guida del sito è già aggiornata? |
+| SR-165 | 2026-12-18 | Creato il delta 1 della v4 (`rilascio/nib-v4/delta/`) con il testo della guida | prepara il delta nella v4 |
+| SR-166 | 2026-12-18 | Guida riallineata a tutti gli spostamenti: passi Storico Giri e Area Personale nella home, Tessera Socio, Scarica i miei dati e Indietro in area personale; delta rigenerato con 3 file, 142 test verdi | la guida non è aggiornata con gli ultimi spsotamenti che abbiamo fatto, ricontrolla tutti gli step |
+| SR-167 | 2026-12-18 | Delta 1 v4 in produzione: aggiornati cronologia dei rilasci, manuale tecnico e storico; verificato che non restino risorse Docker del rilascio | ok è rilasciato in prod |

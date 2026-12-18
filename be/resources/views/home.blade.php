@@ -8,8 +8,8 @@
                 @auth
                     <a href="{{ route('rides.create') }}" class="button-primary button-success w-full" data-tour="btn-crea-giro"><x-icona nome="registrati" />{{ __('Crea Giro') }}</a>
                     <a href="#titolo-giri" data-tour="btn-vedi-giri" class="button-primary w-full"><x-icona nome="avanti" />{{ __('Prossimi Giri') }}</a>
-                    <a href="{{ route('rides.history') }}" class="button-primary w-full"><x-icona nome="calendario" />{{ __('Storico Giri') }}</a>
-                    <a href="{{ route('account.home') }}" class="button-primary w-full"><x-icona nome="persona" />{{ __('Area Personale') }}</a>
+                    <a href="{{ route('rides.history') }}" data-tour="btn-storico" class="button-primary w-full"><x-icona nome="calendario" />{{ __('Storico Giri') }}</a>
+                    <a href="{{ route('account.home') }}" data-tour="btn-area-personale" class="button-primary w-full"><x-icona nome="persona" />{{ __('Area Personale') }}</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ url('/admin') }}" class="button-primary w-full"><x-icona nome="impostazioni" />{{ __('Pannello Admin') }}</a>
                     @endif
