@@ -2,7 +2,7 @@
 
 namespace App\Support\Calendario;
 
-/** Gare di livello agonistico 2027 in Italia: calendari UCI (professionisti, donne, under 23, juniores) e campionati nazionali UISP. */
+/** Gare di livello agonistico 2027 in Italia: calendari UCI (professionisti, donne, under 23, juniores) e campionati nazionali UISP e CSI. */
 class GareAgonistiche extends Calendario
 {
     public static function fonti(): array
@@ -11,6 +11,7 @@ class GareAgonistiche extends Calendario
             'La Nazione, calendari UCI delle gare internazionali in Italia 2027' => 'https://www.lanazione.it/sport/altri-sport/ciclismo-calendario-gare-internazionali-d5b00f03',
             'Giro d\'Italia 2027, il percorso' => 'https://sport.sky.it/ciclismo/2026/11/03/giro-d-italia-2027-percorso-tappe',
             'UISP Ciclismo, calendario nazionale 2027' => 'https://www.uisp.it/ciclismo/pagina/calendario-nazionale-stagione-agonistica-e-turistica-2027',
+            'CSI, Campionati nazionali 2027 (calendario ciclismo aggiornato al 16 dicembre 2026)' => 'https://www.centrosportivoitaliano.it/eventi/campionatinazionali2027',
             'UCI Cycling calendar 2027' => 'https://www.procyclingstats.com/calendar/uci/year-calendar',
         ];
     }
@@ -22,9 +23,25 @@ class GareAgonistiche extends Calendario
         $u23 = 'Under 23';
         $jun = 'Juniores';
         $uisp = 'Campionato nazionale UISP';
+        $csi = 'Campionato nazionale CSI';
         $piu = self::PIU_REGIONI;
 
         return [
+            // Campionati nazionali CSI: calendario ciclismo del Centro Sportivo Italiano aggiornato al 16 dicembre 2026
+            ['2027-01-31', null, 'Campionato Nazionale di Ciclocross (CSI)', 'Santa Marinella', 'RM', 'Lazio', $csi, true, null, null],
+            ['2027-04-11', null, 'Campionato Nazionale di MTB Marathon (CSI)', 'Pico', 'FR', 'Lazio', $csi, true, null, null],
+            ['2027-04-18', null, 'Campionato Nazionale di Gran Fondo MTB (CSI)', 'Sperlonga', 'LT', 'Lazio', $csi, true, null, null],
+            ['2027-07-04', null, 'Campionato Nazionale di Endurance MTB (CSI)', 'Valentano', 'VT', 'Lazio', $csi, true, null, null],
+            ['2027-09-19', null, 'Campionato Nazionale di Escursionismo MTB (CSI)', 'Ferentino', 'FR', 'Lazio', $csi, true, null, null],
+            ['2027-03-14', null, 'Campionato Nazionale di Cronometro, individuale e coppie (CSI)', 'Paestum', 'SA', 'Campania', $csi, true, null, null],
+            ['2027-05-30', null, 'Campionato Nazionale di Medio Fondo Strada (CSI)', 'Pianopoli', 'CZ', 'Calabria', $csi, true, null, null],
+            ['2027-06-05', null, 'Campionato Nazionale di Strada (CSI)', 'Pasturana', 'AL', 'Piemonte', $csi, true, null, null],
+            ['2027-06-26', '2027-06-27', 'Campionato Nazionale di Cronoscalata e Ciclo scalata, campionato montagna (CSI)', 'Montefalcone Appennino', 'FM', 'Marche', $csi, true, null, null],
+            ['2027-08-29', null, 'Campionato Nazionale di Gravel (CSI)', 'Montorio al Vomano', 'TE', 'Abruzzo', $csi, true, null, null],
+            [null, null, 'Campionato Nazionale di Cicloturismo Strada (CSI)', 'Sede da definire', '', 'Da definire', $csi, false, 'Data e sede non ancora comunicate dal CSI.', null],
+            [null, null, 'Campionato Nazionale di Strada Seconda Serie (CSI)', 'Sede da definire', '', 'Da definire', $csi, false, 'Data e sede non ancora comunicate dal CSI.', null],
+            [null, null, 'Campionato Nazionale di MTB XC (CSI)', 'Sede da definire', '', 'Da definire', $csi, false, 'Data e sede non ancora comunicate dal CSI.', null],
+
             // Più regioni
             ['2027-03-08', '2027-03-14', 'Tirreno-Adriatico', 'Italia centrale', '', $piu, $pro, true, 'Corsa a tappe UCI WorldTour.', null],
             ['2027-03-17', null, 'Milano-Torino', 'Lombardia – Piemonte', '', $piu, $pro, true, null, null],

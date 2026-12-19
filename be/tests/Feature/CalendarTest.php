@@ -16,6 +16,13 @@ class CalendarTest extends TestCase
         $this->get('/gare')->assertOk()->assertSee('data-cal-search', false)->assertSee('Giro d');
     }
 
+    public function test_gare_includono_i_campionati_csi_e_le_date_da_definire(): void
+    {
+        $this->get('/gare')->assertOk()->assertSee('Campionato Nazionale di Ciclocross (CSI)')->assertSee('Date da definire')
+            ->assertSee('Vicino a noi')->assertSee('data-cal-tipo', false);
+        $this->get('/gare?vista=mesi')->assertOk()->assertSee('Gennaio 2027')->assertSee('Campionato Nazionale di Gravel (CSI)');
+    }
+
     public function test_pagine_private_solo_per_loggati(): void
     {
         $this->get('/')->assertDontSee('/pagine/squadra', false)->assertDontSee('/pagine/completino', false)

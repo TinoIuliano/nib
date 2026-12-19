@@ -53,8 +53,8 @@ class Page extends Model
                 ->orderBy('id')
                 ->get(['title', 'slug', 'route_name'])
                 ->map(fn (self $page) => $page->route_name
-                    ? ['label' => $page->title, 'route' => $page->route_name]
-                    : ['label' => $page->title, 'route' => 'pages.show', 'params' => [$page->slug]])
+                    ? ['label' => $page->title, 'slug' => $page->slug, 'route' => $page->route_name]
+                    : ['label' => $page->title, 'slug' => $page->slug, 'route' => 'pages.show', 'params' => [$page->slug]])
                 ->all();
         } catch (\Throwable) {
             return [];

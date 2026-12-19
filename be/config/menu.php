@@ -12,4 +12,25 @@ return [
     'legal' => [
         // ['label' => 'Privacy', 'route' => 'pages.show', 'params' => ['privacy'], 'active' => 'pages.show'],
     ],
+
+    // Card della home «Scopri il sito», per slug della pagina: icona (componente x-icona) e breve descrizione.
+    // Le pagine non elencate qui usano l'icona «info» e nessuna descrizione.
+    'cards' => [
+        'societa' => ['icona' => 'casa', 'descrizione' => 'Chi siamo, la nostra storia e i nostri valori.'],
+        'eventi' => ['icona' => 'calendario', 'descrizione' => 'Granfondo, cicloturistiche e randonnée in tutta Italia.'],
+        'gare' => ['icona' => 'megafono', 'descrizione' => 'Le gare agonistiche in Italia da seguire.'],
+        'grandi-giri' => ['icona' => 'strati', 'descrizione' => 'Giro, Tour e Vuelta: tappe, date e percorsi anno per anno.'],
+        'sponsor' => ['icona' => 'cuore', 'descrizione' => 'Le realtà che sostengono Napoli in Bike.'],
+        'contattaci' => ['icona' => 'busta', 'descrizione' => 'Scrivici per informazioni, idee o collaborazioni.'],
+        'squadra' => [
+            'icona' => 'persone',
+            'descrizione' => 'I membri della squadra.',
+            'intro' => 'Ogni maglia ha un volto: ecco chi pedala con noi, tra salite, risate e caffè post-giro. Facce, storie e passione per Napoli in Bike!',
+        ],
+        'completini' => [
+            'icona' => 'immagine',
+            'descrizione' => 'La nostra maglia da indossare in sella.',
+            'intro' => 'Il completino è la divisa ufficiale di Napoli in Bike: la maglia che indossiamo nei giri e negli eventi per riconoscerci e pedalare uniti, sotto gli stessi colori. Questa pagina raccoglie tutti i completini, anno dopo anno: la nostra storia, maglia dopo maglia.',
+        ],
+    ],
 ];

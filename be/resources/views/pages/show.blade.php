@@ -1,6 +1,9 @@
 <x-layouts.app :title="$page->title">
     <section class="page-intro mb-8">
         <h1>{{ $page->title }}</h1>
+        @if ($intro = config('menu.cards.'.$page->slug.'.intro'))
+            <p>{{ __($intro) }}</p>
+        @endif
     </section>
 
     <div class="content-panel space-y-4">

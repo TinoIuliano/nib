@@ -27,6 +27,11 @@ Route::view('/gare', 'calendar.races')->name('races.index');
 Route::view('/sponsor', 'sponsors.index')->name('sponsors.index');
 Route::get('/contattaci', \App\Livewire\ContactForm::class)->name('contact.show');
 
+// Grandi Giri: elenco, edizioni per anno e dettaglio con le tappe
+Route::get('/grandi-giri', [\App\Http\Controllers\GrandiGiriController::class, 'index'])->name('grandi-giri.index');
+Route::get('/grandi-giri/{giro}', [\App\Http\Controllers\GrandiGiriController::class, 'giro'])->where('giro', '[a-z-]+')->name('grandi-giri.giro');
+Route::get('/grandi-giri/{giro}/{anno}', [\App\Http\Controllers\GrandiGiriController::class, 'edizione'])->where(['giro' => '[a-z-]+', 'anno' => '[0-9]{4}'])->name('grandi-giri.edizione');
+
 Route::get('/admin/documenti/{slug}/stampa', AdminDocumentPrintController::class)
     ->middleware(['auth', 'role:admin'])
     ->where('slug', '[a-z0-9-]+')

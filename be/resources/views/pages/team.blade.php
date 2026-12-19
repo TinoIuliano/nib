@@ -2,6 +2,9 @@
     <section class="page-intro mb-8">
         <h1>{{ $page->title }}</h1>
         <p>{{ trans_choice(':count socio attivo|:count soci attivi', $members->count()) }}</p>
+        @if ($intro = config('menu.cards.'.$page->slug.'.intro'))
+            <p>{{ __($intro) }}</p>
+        @endif
     </section>
 
     @if ($page->images->isNotEmpty())

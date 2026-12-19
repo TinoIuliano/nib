@@ -1,4 +1,4 @@
-// Ricerca nei calendari eventi/gare: filtra le schede e nasconde le regioni senza risultati
+// Ricerca e filtro per tipo nei calendari eventi/gare: filtra le schede e nasconde i gruppi senza risultati
 const normalizza = (testo) => testo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 document.querySelectorAll('[data-calendar]').forEach((root) => {
@@ -7,6 +7,8 @@ document.querySelectorAll('[data-calendar]').forEach((root) => {
     const regioni = [...root.querySelectorAll('[data-cal-region]')];
     const conteggio = root.querySelector('[data-cal-count]');
     const vuoto = root.querySelector('[data-cal-empty]');
+    const filtri = [...root.querySelectorAll('[data-cal-tipo]')];
+    let tipoScelto = '';
 
     if (!campo) {
         return;
@@ -18,7 +20,7 @@ document.querySelectorAll('[data-calendar]').forEach((root) => {
 
         voci.forEach((voce) => {
             const testo = voce.dataset.search;
-            const trovata = chiavi.every((chiave) => testo.includes(chiave));
+            const trovata = chiavi.every((chiave) => testo.includes(chiave)) && (tipoScelto === '' || voce.dataset.tipo === tipoScelto);
             voce.hidden = !trovata;
             visibili += trovata ? 1 : 0;
         });
@@ -37,5 +39,13 @@ document.querySelectorAll('[data-calendar]').forEach((root) => {
     };
 
     campo.addEventListener('input', aggiorna);
+
+    filtri.forEach((filtro) => {
+        filtro.addEventListener('click', () => {
+            tipoScelto = filtro.dataset.calTipo;
+            filtri.forEach((altro) => altro.setAttribute('aria-pressed', String(altro === filtro)));
+            aggiorna();
+        });
+    });
     campo.closest('form')?.addEventListener('submit', (evento) => evento.preventDefault());
 });

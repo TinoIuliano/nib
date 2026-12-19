@@ -32,6 +32,7 @@
         <livewire:rides.ride-list />
     @endauth
 
+    <x-pagine-box />
     <x-news-ciclismo />
     <x-sponsor-box />
 </x-layouts.app>
